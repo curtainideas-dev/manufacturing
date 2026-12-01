@@ -46,6 +46,7 @@ import { orderUnitInfo, openPOFor, poLineKey, poDisplayNumber, outstandingQty, i
 import { exportPurchaseOrderPDF } from './lib/exportPOPdf'
 import { planJobDeduction } from './lib/autoDeduct'
 import { exportProductPricingXLSX } from './lib/exportPricing'
+import { productCopy, recipeCopy } from './lib/duplicateProduct'
 import { buildPath, parsePath, DEFAULT_TAB } from './lib/route'
 import { stageOf, isEditableStage, isFrozenStage } from './lib/jobStages'
 import './index.css'
@@ -530,42 +531,26 @@ export default function App() {
 
   const handleDuplicate = async (newName) => {
     setProdSaving(true)
+
+    // Read the source fresh, every column, rather than from state: the
+    // in-memory copies carry joined and derived fields that aren't columns.
+    // See lib/duplicateProduct.js.
+    const [srcRes, linesRes] = await Promise.all([
+      supabase.from('products').select('*').eq('id', currentProduct.id).single(),
+      supabase.from('product_components').select('*').eq('product_id', currentProduct.id).order('sort_order'),
+    ])
+    const readError = srcRes.error || linesRes.error
+    if (readError) { showToast(readError.message || 'Duplicate failed', 'error'); setProdSaving(false); return }
+
     const { data: newProd, error: pe } = await supabase
       .from('products')
-      .insert({
-        name:            newName,
-        category:        currentProduct.category,
-        // NOT NULL in the schema — omitting it made every duplicate fail.
-        product_type:    currentProduct.product_type || currentProduct.category || 'track',
-        notes:           currentProduct.notes,
-        fabric_category: currentProduct.fabric_category || null,
-      })
+      .insert(productCopy(srcRes.data, newName))
       .select().single()
     if (pe) { showToast(pe.message || 'Duplicate failed', 'error'); setProdSaving(false); return }
 
-    const sourceRecipe = productComponentsMap[currentProduct.id] || []
+    const sourceRecipe = linesRes.data || []
     if (sourceRecipe.length > 0) {
-      const copies = sourceRecipe.map(pc => ({
-        product_id:        newProd.id,
-        component_id:      pc.component_id,
-        cost_type:         pc.cost_type,
-        formula_deduction: pc.formula_deduction,
-        formula_buffer:    pc.formula_buffer,
-        formula_divisor:   pc.formula_divisor,
-        formula_interval:  pc.formula_interval || 500,
-        width_schedule_id: pc.width_schedule_id || null,
-        colour_variant:    pc.colour_variant || null,
-        option_choice_id:  pc.option_choice_id || null,
-        group_key:         pc.group_key || null,
-        active_min_width:  pc.active_min_width ?? null,
-        active_max_width:  pc.active_max_width ?? null,
-        active_min_drop:   pc.active_min_drop ?? null,
-        active_max_drop:   pc.active_max_drop ?? null,
-        drop_limit:        pc.drop_limit || null,
-        drop_limit_mode:   pc.drop_limit_mode || 'above',
-        sort_order:        pc.sort_order,
-      }))
-      const { error: ce } = await supabase.from('product_components').insert(copies)
+      const { error: ce } = await supabase.from('product_components').insert(recipeCopy(sourceRecipe, newProd.id))
       if (ce) {
         showToast(ce.message || 'Copied the product, but not its recipe', 'error')
         await loadAll(); setProdSaving(false); return
