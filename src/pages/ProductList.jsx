@@ -6,7 +6,7 @@ const TYPES = [
   { val: 'blind', label: 'Blinds', blank: 'No blinds yet',  hint: 'A blind product is a fabric category — Bancoora' },
 ]
 
-export default function ProductList({ products, onOpen, onNew }) {
+export default function ProductList({ products, onOpen, onNew, onExportAllPricing, pricingExporting }) {
   const [type, setType]     = useState('track')
   const [search, setSearch] = useState('')
 
@@ -22,6 +22,18 @@ export default function ProductList({ products, onOpen, onNew }) {
     <>
       <div className="header">
         <div className="header-title">Products</div>
+        {type === 'track' && onExportAllPricing && (
+          <div className="header-actions" style={{ display: 'flex', alignItems: 'center' }}>
+            <button
+              style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
+              onClick={onExportAllPricing}
+              disabled={pricingExporting || countOf('track') === 0}
+              title="Every track product's pricing, on one sheet"
+            >
+              {pricingExporting ? 'Exporting…' : '⬇ All pricing'}
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="scroll-area">

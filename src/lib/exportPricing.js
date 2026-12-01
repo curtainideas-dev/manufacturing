@@ -82,97 +82,24 @@ export async function exportProductPricingXLSX(product, productComponents, optio
 
   const { groups, truncated } = computePricingGroups({ productComponents, optionDefs, isBlind, pricedComponents })
 
-  // Rows are built as an array of arrays; formula and formatted cells are
-  // patched in afterwards, once their addresses are known.
-  const rows = []
-  const patches = []   // { r, c, cell }
-  const put = (r, c, cell) => patches.push({ r, c, cell })
-
-  // ---- header and the markup input --------------------------------------
-  rows.push([`${product.name || 'Product'} — pricing`])
-  if (isBlind && fabric) {
-    rows.push([`Fabric: ${fabric.fabric_code ? fabric.fabric_code + ' — ' : ''}${fabric.name}`
+  const sheet = newSheet(encode_cell)
+  const { rows, put } = sheet
+  const fabricLines = (isBlind && fabric) ? [
+    `Fabric: ${fabric.fabric_code ? fabric.fabric_code + ' — ' : ''}${fabric.name}`
       + ` · $${fabricSqmRate(fabric, product?.fabric_roll_width_mm).toFixed(2)}/m²`
-      + (category ? ` · sells on ${category.name || category.code}` : ' · no sell category')])
-  }
-  rows.push([])
-
-  const markupRow = rows.length
-  rows.push(['Markup to sales', DEFAULT_SALES_MARKUP, '← change this; the Sell to sales prices update'])
-  put(markupRow, 1, { t: 'n', v: DEFAULT_SALES_MARKUP, z: '0%' })
-  const MARKUP = `$B$${markupRow + 1}`
-
-  const marginRow = rows.length
-  rows.push(['Factory gross margin', null])
-  put(marginRow, 1, {
-    t: 'n', f: `${MARKUP}/(1+${MARKUP})`, z: '0.0%',
-    v: DEFAULT_SALES_MARKUP / (1 + DEFAULT_SALES_MARKUP),
-  })
-  rows.push(['Sell to sales = cost × (1 + markup)'])
-  rows.push([])
-
-  /** A sell-to-sales formula cell off the cost cell at (r, c). */
-  const sellCell = (costR, c, cost) => (cost === null || cost === undefined || cost === '')
-    ? null
-    : { t: 'n', f: `ROUND(${encode_cell({ r: costR, c })}*(1+${MARKUP}),2)`,
-        v: round2(cost * (1 + DEFAULT_SALES_MARKUP)), z: '0.00' }
-
-  let widthCols
+      + (category ? ` · sells on ${category.name || category.code}` : ' · no sell category'),
+  ] : []
+  markupHeader(sheet, `${product.name || 'Product'} — pricing`, fabricLines)
+  const { sellCell } = sheet
 
   if (isTrack) {
-    // One row per combination, a column per option, then one per width.
-    const optCols = optionDefs.length
-    widthCols = GRID_WIDTHS.length
-    const header = [...optionDefs.map(o => o.name), ...GRID_WIDTHS.map(w => `${w}mm`)]
-    const combos = groups.flatMap(g => g.combos.map(c => ({ ...c, group: g })))
-
-    rows.push(['Cost ($)'])
-    rows.push(header)
-    const costStart = rows.length
-    combos.forEach(c => {
-      const r = rows.length
-      rows.push([...answerCells(optionDefs, c.answers), ...c.group.grid])
-      c.group.grid.forEach((v, i) => put(r, optCols + i, { t: 'n', v, z: '0.00' }))
-    })
-    rows.push([])
-
-    rows.push(['Sell to sales ($)'])
-    rows.push(header)
-    combos.forEach((c, ci) => {
-      const r = rows.length
-      rows.push([...answerCells(optionDefs, c.answers), ...c.group.grid.map(() => null)])
-      c.group.grid.forEach((v, i) => {
-        const cell = sellCell(costStart + ci, optCols + i, v)
-        if (cell) put(r, optCols + i, cell)
-      })
-    })
-
-    // Bracket counts and carrier charts, for the cut sheet and for checking.
-    // Only where the recipe has them; one row per part per combination.
-    const detail = combos.flatMap(c => [
-      ...(c.group.bracketRows || []).map(d => ({ c, kind: 'Brackets', ...d })),
-      ...(c.group.carrierRows || []).map(d => ({ c, kind: 'Carriers', ...d })),
-    ])
-    if (detail.length) {
-      rows.push([])
-      rows.push(['Brackets and carriers (qty per track)'])
-      rows.push([...optionDefs.map(o => o.name), 'Part', ...GRID_WIDTHS.map(w => `${w}mm`)])
-      detail.forEach(d => rows.push([...answerCells(optionDefs, d.c.answers), `${d.kind} — ${d.name}`, ...d.values]))
-    }
-
-    const ws = XLSX.utils.aoa_to_sheet(rows)
-    patches.forEach(({ r, c, cell }) => { ws[encode_cell({ r, c })] = cell })
-    ws['!cols'] = [
-      { wch: 22 },
-      ...Array(Math.max(optCols - 1, 0)).fill({ wch: 14 }),
-      ...Array(widthCols + 1).fill({ wch: 10 }),
-    ]
-    return finish(XLSX, ws, product, isBlind, fabric, groups, truncated)
+    trackBlock(sheet, optionDefs, groups, { withDetail: true })
+    return finish(XLSX, toWorksheet(XLSX, sheet, trackCols(optionDefs)), product, isBlind, fabric, groups, truncated)
   }
 
   // ---- blinds: one block per distinct price grid ------------------------
   const cols = GRID_BLIND_WIDTHS.length
-  widthCols = cols
+  const widthCols = cols
   const sellAt = (w, d) => category ? gridPrice(category, w, d).price : null
   const gridHeader = ['Drop \\ Width', ...GRID_BLIND_WIDTHS]
 
@@ -223,10 +150,148 @@ export async function exportProductPricingXLSX(product, productComponents, optio
     rows.push([])
   })
 
-  const ws = XLSX.utils.aoa_to_sheet(rows)
-  patches.forEach(({ r, c, cell }) => { ws[encode_cell({ r, c })] = cell })
-  ws['!cols'] = [{ wch: 22 }, ...Array(widthCols).fill({ wch: 10 })]
+  const ws = toWorksheet(XLSX, sheet, [{ wch: 22 }, ...Array(widthCols).fill({ wch: 10 })])
   return finish(XLSX, ws, product, isBlind, fabric, groups, truncated)
+}
+
+/**
+ * Every active track product's pricing on one sheet, for the quoting
+ * software: one markup cell at the top, then each product's Cost and Sell
+ * to sales tables in turn, laid out as in the single-product export. The
+ * bracket and carrier quantity tables are left out; they're for the
+ * workshop, not for quoting.
+ *
+ * `products` are track products; `productComponentsMap` is keyed by
+ * product id, as App holds it.
+ */
+export async function exportAllTrackPricingXLSX(products, productComponentsMap, optionDefs) {
+  const XLSX = await loadXLSX()
+  const sheet = newSheet(XLSX.utils.encode_cell)
+  markupHeader(sheet, 'Track pricing — all products', [])
+
+  let truncated = false
+  const sorted = [...products].sort((a, b) => String(a.name).localeCompare(String(b.name)))
+  sorted.forEach((product, i) => {
+    const productComponents = productComponentsMap[product.id] || []
+    const res = computePricingGroups({
+      productComponents, optionDefs, isBlind: false, pricedComponents: productComponents,
+    })
+    truncated = truncated || res.truncated
+    if (i > 0) { sheet.rows.push([]); sheet.rows.push([]) }
+    sheet.rows.push([product.name])
+    trackBlock(sheet, optionDefs, res.groups, { withDetail: false })
+  })
+
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, toWorksheet(XLSX, sheet, trackCols(optionDefs)), 'Pricing')
+  XLSX.writeFile(wb, 'Pricing_All_Tracks.xlsx')
+  return { productCount: sorted.length, truncated }
+}
+
+/* ==========================================================================
+ * Sheet building
+ *
+ * Rows are built as an array of arrays; formula and formatted cells are
+ * patched in afterwards, once their addresses are known.
+ * ========================================================================== */
+
+function newSheet(encode_cell) {
+  const rows = []
+  const patches = []   // { r, c, cell }
+  return {
+    rows, patches, encode_cell,
+    put: (r, c, cell) => patches.push({ r, c, cell }),
+    sellCell: null,     // set by markupHeader, once the markup cell exists
+  }
+}
+
+/** Title, any extra lines, then the markup input and the margin it gives. */
+function markupHeader(sheet, title, extraLines) {
+  const { rows, put, encode_cell } = sheet
+  rows.push([title])
+  extraLines.forEach(l => rows.push([l]))
+  rows.push([])
+
+  const markupRow = rows.length
+  rows.push(['Markup to sales', DEFAULT_SALES_MARKUP, '← change this; the Sell to sales prices update'])
+  put(markupRow, 1, { t: 'n', v: DEFAULT_SALES_MARKUP, z: '0%' })
+  const MARKUP = `$B$${markupRow + 1}`
+
+  const marginRow = rows.length
+  rows.push(['Factory gross margin', null])
+  put(marginRow, 1, {
+    t: 'n', f: `${MARKUP}/(1+${MARKUP})`, z: '0.0%',
+    v: DEFAULT_SALES_MARKUP / (1 + DEFAULT_SALES_MARKUP),
+  })
+  rows.push(['Sell to sales = cost × (1 + markup)'])
+  rows.push([])
+
+  /** A sell-to-sales formula cell off the cost cell at (r, c). */
+  sheet.sellCell = (costR, c, cost) => (cost === null || cost === undefined || cost === '')
+    ? null
+    : { t: 'n', f: `ROUND(${encode_cell({ r: costR, c })}*(1+${MARKUP}),2)`,
+        v: round2(cost * (1 + DEFAULT_SALES_MARKUP)), z: '0.00' }
+}
+
+/**
+ * A track's Cost and Sell to sales tables: one row per combination, a
+ * column per option, then one per width. With `withDetail`, also the
+ * bracket and carrier quantities.
+ */
+function trackBlock(sheet, optionDefs, groups, { withDetail }) {
+  const { rows, put, sellCell } = sheet
+  const optCols = optionDefs.length
+  const header = [...optionDefs.map(o => o.name), ...GRID_WIDTHS.map(w => `${w}mm`)]
+  const combos = groups.flatMap(g => g.combos.map(c => ({ ...c, group: g })))
+
+  rows.push(['Cost ($)'])
+  rows.push(header)
+  const costStart = rows.length
+  combos.forEach(c => {
+    const r = rows.length
+    rows.push([...answerCells(optionDefs, c.answers), ...c.group.grid])
+    c.group.grid.forEach((v, i) => put(r, optCols + i, { t: 'n', v, z: '0.00' }))
+  })
+  rows.push([])
+
+  rows.push(['Sell to sales ($)'])
+  rows.push(header)
+  combos.forEach((c, ci) => {
+    const r = rows.length
+    rows.push([...answerCells(optionDefs, c.answers), ...c.group.grid.map(() => null)])
+    c.group.grid.forEach((v, i) => {
+      const cell = sellCell(costStart + ci, optCols + i, v)
+      if (cell) put(r, optCols + i, cell)
+    })
+  })
+
+  if (!withDetail) return
+
+  // Bracket counts and carrier charts, for the cut sheet and for checking.
+  // Only where the recipe has them; one row per part per combination.
+  const detail = combos.flatMap(c => [
+    ...(c.group.bracketRows || []).map(d => ({ c, kind: 'Brackets', ...d })),
+    ...(c.group.carrierRows || []).map(d => ({ c, kind: 'Carriers', ...d })),
+  ])
+  if (detail.length) {
+    rows.push([])
+    rows.push(['Brackets and carriers (qty per track)'])
+    rows.push([...optionDefs.map(o => o.name), 'Part', ...GRID_WIDTHS.map(w => `${w}mm`)])
+    detail.forEach(d => rows.push([...answerCells(optionDefs, d.c.answers), `${d.kind} — ${d.name}`, ...d.values]))
+  }
+}
+
+const trackCols = optionDefs => [
+  { wch: 22 },
+  ...Array(Math.max(optionDefs.length - 1, 0)).fill({ wch: 14 }),
+  ...Array(GRID_WIDTHS.length + 1).fill({ wch: 10 }),
+]
+
+function toWorksheet(XLSX, sheet, cols) {
+  const ws = XLSX.utils.aoa_to_sheet(sheet.rows)
+  sheet.patches.forEach(({ r, c, cell }) => { ws[sheet.encode_cell({ r, c })] = cell })
+  ws['!cols'] = cols
+  return ws
 }
 
 function finish(XLSX, ws, product, isBlind, fabric, groups, truncated) {

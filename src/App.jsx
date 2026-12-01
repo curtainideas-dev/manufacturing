@@ -45,7 +45,7 @@ import { windowSell } from './lib/sellEngine'
 import { orderUnitInfo, openPOFor, poLineKey, poDisplayNumber, outstandingQty, isFullyReceived, receivedToStockQty, poFulfilment, poAddress } from './lib/poEngine'
 import { exportPurchaseOrderPDF } from './lib/exportPOPdf'
 import { planJobDeduction } from './lib/autoDeduct'
-import { exportProductPricingXLSX } from './lib/exportPricing'
+import { exportProductPricingXLSX, exportAllTrackPricingXLSX } from './lib/exportPricing'
 import { productCopy, recipeCopy } from './lib/duplicateProduct'
 import { buildPath, parsePath, DEFAULT_TAB } from './lib/route'
 import { stageOf, isEditableStage, isFrozenStage } from './lib/jobStages'
@@ -2338,6 +2338,22 @@ export default function App() {
     }
   }
 
+  // Every active track product on one sheet, for the quoting software.
+  const handleExportAllPricing = async () => {
+    setPricingExporting(true)
+    try {
+      const tracks = activeProducts.filter(p => (p.product_type || 'track') === 'track')
+      const { productCount, truncated } = await exportAllTrackPricingXLSX(
+        tracks, productComponentsMap, productOptions.track || [])
+      if (truncated) showToast('Too many option combinations — export was capped', 'error')
+      else showToast(`Pricing for ${productCount} track${productCount === 1 ? '' : 's'} downloaded ✓`, 'success')
+    } catch (e) {
+      showToast(e.message || 'Export failed', 'error')
+    } finally {
+      setPricingExporting(false)
+    }
+  }
+
   // ==== LOADING ====
 
   // ==== ADDRESSES ====
@@ -2522,7 +2538,8 @@ export default function App() {
     }
 
     if (navTab === 'products') {
-      return <ProductList products={activeProducts} onOpen={setCurrentProduct} onNew={handleNewProduct} />
+      return <ProductList products={activeProducts} onOpen={setCurrentProduct} onNew={handleNewProduct}
+        onExportAllPricing={handleExportAllPricing} pricingExporting={pricingExporting} />
     }
 
     // Admin — a hub of config sections, each with its own back button
