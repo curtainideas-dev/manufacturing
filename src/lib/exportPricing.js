@@ -29,6 +29,7 @@ import { computePricingGroups } from './pricingCombos'
 import { fabricLineFor, buildFabricSelection, GRID_WIDTHS, GRID_BLIND_WIDTHS, GRID_BLIND_DROPS } from './bomEngine'
 import { fabricSqmRate } from './fabricEngine'
 import { gridPrice, grossProfit } from './sellEngine'
+import { dbsColumns } from './dbsNames'
 
 const loadXLSX = () => new Promise((resolve, reject) => {
   if (window.XLSX) return resolve(window.XLSX)
@@ -170,6 +171,7 @@ export async function exportAllTrackPricingXLSX(products, productComponentsMap, 
   markupHeader(sheet, 'Track pricing — all products', [])
 
   let truncated = false
+  const entries = []
   const sorted = [...products].sort((a, b) => String(a.name).localeCompare(String(b.name)))
   sorted.forEach((product, i) => {
     const productComponents = productComponentsMap[product.id] || []
@@ -177,6 +179,7 @@ export async function exportAllTrackPricingXLSX(products, productComponentsMap, 
       productComponents, optionDefs, isBlind: false, pricedComponents: productComponents,
     })
     truncated = truncated || res.truncated
+    entries.push({ product, groups: res.groups })
     if (i > 0) { sheet.rows.push([]); sheet.rows.push([]) }
     sheet.rows.push([product.name])
     trackBlock(sheet, optionDefs, res.groups, { withDetail: false })
@@ -184,8 +187,10 @@ export async function exportAllTrackPricingXLSX(products, productComponentsMap, 
 
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, toWorksheet(XLSX, sheet, trackCols(optionDefs)), 'Pricing')
+  const dbs = dbsWorksheet(XLSX, entries)
+  XLSX.utils.book_append_sheet(wb, dbs.ws, 'DBS')
   XLSX.writeFile(wb, 'Pricing_All_Tracks.xlsx')
-  return { productCount: sorted.length, truncated }
+  return { productCount: sorted.length, truncated, dbsConflicts: dbs.conflicts }
 }
 
 /* ==========================================================================
@@ -294,11 +299,47 @@ function toWorksheet(XLSX, sheet, cols) {
   return ws
 }
 
+/**
+ * The DBS import tab: maximum width down column A, then one column per DBS
+ * product name (see dbsNames.js), holding the factory COST at each width.
+ * Plain values, not formulas — the markup isn't part of this tab.
+ *
+ * `entries` are [{ product, groups }] for track products. Returns the
+ * worksheet and any names whose combinations disagreed on price.
+ */
+function dbsWorksheet(XLSX, entries) {
+  const columns = [], conflicts = []
+  entries.forEach(({ product, groups }) => {
+    const res = dbsColumns(product.name, groups)
+    columns.push(...res.columns)
+    conflicts.push(...res.conflicts)
+  })
+
+  const rows = [['Max width (mm)', ...columns.map(c => c.name)]]
+  GRID_WIDTHS.forEach((w, wi) => rows.push([w, ...columns.map(c => c.grid[wi])]))
+
+  const ws = XLSX.utils.aoa_to_sheet(rows)
+  for (let r = 1; r < rows.length; r++) {
+    for (let c = 1; c <= columns.length; c++) {
+      const cell = ws[XLSX.utils.encode_cell({ r, c })]
+      if (cell && cell.t === 'n') cell.z = '0.00'
+    }
+  }
+  ws['!cols'] = [{ wch: 15 }, ...columns.map(c => ({ wch: Math.max(12, c.name.length + 2) }))]
+  return { ws, conflicts }
+}
+
 function finish(XLSX, ws, product, isBlind, fabric, groups, truncated) {
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Pricing')
+  let conflicts = []
+  if (!isBlind) {
+    const dbs = dbsWorksheet(XLSX, [{ product, groups }])
+    XLSX.utils.book_append_sheet(wb, dbs.ws, 'DBS')
+    conflicts = dbs.conflicts
+  }
   const safeName = [product.name || 'Product', isBlind && fabric ? fabric.name : null]
     .filter(Boolean).join('_').replace(/[^a-zA-Z0-9]+/g, '_')
   XLSX.writeFile(wb, `Pricing_${safeName}.xlsx`)
-  return { groupCount: groups.length, truncated }
+  return { groupCount: groups.length, truncated, dbsConflicts: conflicts }
 }
