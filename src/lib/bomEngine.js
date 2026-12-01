@@ -276,16 +276,38 @@ const rangesOverlap = (aMin, aMax, bMin, bMax) =>
  * Choices of DIFFERENT options can both be true at once, so those fall through
  * to the bands.
  *
+ * One option can also hide another. Bracket is only asked when Fixing is
+ * Face fix, so a line on "Bracket: Standard" can never meet a line on
+ * "Fixing: Top fix", even though they are choices of different options. A
+ * dependent option's answer is only given while its parent equals
+ * depends_on_value, or when forced_values decides it for the parent's answer.
+ *
  * A drop_limit is a per-width table rather than a range, so a pair involving
  * one is reported as undecidable rather than guessed at either way.
  */
 export function linesCanCollide(a, b, optionDefs = []) {
-  const optionOf = (choiceId) => optionDefs
-    .find(o => (o.choices || []).some(c => c.id === choiceId))?.code || null
+  const locate = (choiceId) => {
+    for (const o of optionDefs) {
+      const c = (o.choices || []).find(ch => ch.id === choiceId)
+      if (c) return { option: o, value: c.value }
+    }
+    return null
+  }
+
+  // Can the child's choice be the answer while the parent has this answer?
+  const reachable = (child, parent) => {
+    if (child.option.depends_on_code !== parent.option.code) return true
+    if (String(parent.value) === String(child.option.depends_on_value)) return true
+    const forced = (child.option.forced_values || {})[parent.value]
+    return forced !== undefined && String(forced) === String(child.value)
+  }
 
   if (a.option_choice_id && b.option_choice_id && a.option_choice_id !== b.option_choice_id) {
-    const oa = optionOf(a.option_choice_id), ob = optionOf(b.option_choice_id)
-    if (oa && oa === ob) return false          // two answers to one question
+    const ca = locate(a.option_choice_id), cb = locate(b.option_choice_id)
+    if (ca && cb) {
+      if (ca.option.code === cb.option.code) return false   // two answers to one question
+      if (!reachable(ca, cb) || !reachable(cb, ca)) return false   // one hides the other
+    }
   }
   if (hasDropLimit(a) || hasDropLimit(b)) return null   // undecidable
 
