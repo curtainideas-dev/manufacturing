@@ -2327,9 +2327,10 @@ export default function App() {
     setPricingExporting(true)
     try {
       const optionDefs = productOptions[product.product_type] || []
-      const { truncated } = await exportProductPricingXLSX(
+      const { truncated, dbsConflicts = [] } = await exportProductPricingXLSX(
         product, productComponentsMap[product.id] || [], optionDefs, fabricCategories, fabric)
       if (truncated) showToast('Too many option combinations — export was capped', 'error')
+      else if (dbsConflicts.length) showToast(dbsConflictMessage(dbsConflicts), 'error')
       else showToast('Pricing downloaded ✓', 'success')
     } catch (e) {
       showToast(e.message || 'Export failed', 'error')
@@ -2338,14 +2339,21 @@ export default function App() {
     }
   }
 
+  // Two option combinations share a DBS name but cost differently, so the
+  // DBS tab used the higher price. The naming convention needs a new part.
+  const dbsConflictMessage = names =>
+    `Downloaded, but ${names.length} DBS name${names.length === 1 ? '' : 's'} cover different prices `
+    + `(higher one used): ${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}`
+
   // Every active track product on one sheet, for the quoting software.
   const handleExportAllPricing = async () => {
     setPricingExporting(true)
     try {
       const tracks = activeProducts.filter(p => (p.product_type || 'track') === 'track')
-      const { productCount, truncated } = await exportAllTrackPricingXLSX(
+      const { productCount, truncated, dbsConflicts = [] } = await exportAllTrackPricingXLSX(
         tracks, productComponentsMap, productOptions.track || [])
       if (truncated) showToast('Too many option combinations — export was capped', 'error')
+      else if (dbsConflicts.length) showToast(dbsConflictMessage(dbsConflicts), 'error')
       else showToast(`Pricing for ${productCount} track${productCount === 1 ? '' : 's'} downloaded ✓`, 'success')
     } catch (e) {
       showToast(e.message || 'Export failed', 'error')
