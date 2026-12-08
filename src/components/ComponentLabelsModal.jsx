@@ -14,7 +14,7 @@ const packSizeOf = (c) => {
 }
 
 /**
- * Component picker for stock / reorder labels (93 x 29mm DK). Lists pack +
+ * Component picker for stock / reorder labels (62 x 40mm). Lists pack +
  * bar components (labour has no physical stock to label), one row per
  * component + colour combination. Ticked rows print one label each; the QR
  * code on each is a reorder link for that exact part and colour.
@@ -133,7 +133,7 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
 
         <div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
           <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 10 }}>
-            Tick the components to label — one 93 x 29mm sticker per component/colour.
+            Tick the components to label — one 62 x 40mm sticker per component/colour.
             Scanning a label's QR code with a phone opens the reorder screen for that part.
           </div>
           <input className="field-input" placeholder="Search name, supplier or part no..."

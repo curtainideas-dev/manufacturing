@@ -159,7 +159,7 @@ export default function ComponentLibrary({ components, suppliers, componentUsage
         <div className="header-actions">
           <button
             onClick={() => setShowLabels(true)}
-            title="Print stock labels — 93 x 29mm DK, with a QR code that reorders the part when scanned"
+            title="Print stock labels — 62 x 40mm, with a QR code that reorders the part when scanned"
             style={{
               padding: '6px 12px', fontSize: 13, fontWeight: 600,
               background: 'rgba(255,255,255,0.15)', color: '#fff',
