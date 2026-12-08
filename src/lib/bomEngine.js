@@ -1196,6 +1196,23 @@ export function calcJobSummary(windowsWithBOM, jobExtraLines = []) {
 }
 
 /**
+ * The labour a job is budgeted for: every labour line in its summary, which
+ * already holds the windows' recipes and the job extras. Labour components are
+ * always in hours, so their quantities add straight up.
+ *
+ *   { total, lines: [{ name, hours }] }   — lines in the summary's name order
+ */
+export function jobLabourHours(jobSummary = []) {
+  const lines = jobSummary
+    .filter(r => r.component?.order_type === 'labour' && Number(r.total_qty) > 0)
+    .map(r => ({ name: r.component.name, hours: Number(r.total_qty) }))
+  return { total: lines.reduce((s, l) => s + l.hours, 0), lines }
+}
+
+/** "4.5h" — hours to at most two decimals, no trailing zeros */
+export const fmtHours = (h) => `${Number((Number(h) || 0).toFixed(2))}h`
+
+/**
  * What kind of job this is — 'track' or 'blind'.
  *
  * A job holds one product type. That is a rule of the business rather than a

@@ -23,7 +23,7 @@
  * gets filed and emailed, so it wants to be a file.
  */
 
-import { jobBOMMatrix, jobProductType, fmtQty } from './bomEngine'
+import { jobBOMMatrix, jobProductType, fmtQty, calcJobSummary, jobLabourHours, fmtHours } from './bomEngine'
 import { drawCutSheet } from './exportCutSheet'
 import {
   ACCENT_DARK, ACCENT, WARM_100, WARM_200, WARM_300, INK, WHITE,
@@ -199,6 +199,36 @@ export function drawBOMMatrix(doc, {
  * The pack
  * ------------------------------------------------------------------------ */
 
+/**
+ * "Labour budget  4.5h   Assembly 3h · Fitting 1.5h" across the top of the
+ * pack's front page. A job with no labour lines says so rather than leaving
+ * the strip out, so a missing labour line in a recipe is noticed. Returns the
+ * y the page's content starts at.
+ */
+function drawLabourStrip(doc, { total, lines }, y) {
+  const MX = 12, MXR = 285, H = 8
+  doc.setFillColor(...WARM_100)
+  doc.rect(MX, y, MXR - MX, H, 'F')
+
+  doc.setTextColor(...WARM_300); doc.setFontSize(7.5); doc.setFont('helvetica', 'bold')
+  doc.text('LABOUR BUDGET', MX + 3, y + 5.3)
+  const labelW = doc.getTextWidth('LABOUR BUDGET')
+
+  doc.setTextColor(...INK); doc.setFontSize(11); doc.setFont('helvetica', 'bold')
+  const totalText = lines.length ? fmtHours(total) : 'None set'
+  doc.text(totalText, MX + 3 + labelW + 4, y + 5.6)
+  const totalW = doc.getTextWidth(totalText)
+
+  // The breakdown only earns its place when there is more than one kind.
+  if (lines.length > 1) {
+    const x = MX + 3 + labelW + 4 + totalW + 6
+    doc.setTextColor(...WARM_300); doc.setFontSize(8); doc.setFont('helvetica', 'normal')
+    doc.text(clipText(doc, lines.map(l => `${l.name} ${fmtHours(l.hours)}`).join('   ·   '), MXR - 3 - x),
+      x, y + 5.4)
+  }
+  return y + H + 4
+}
+
 /** `<order number>_<last name>_Workshop Pack.pdf`, or `_BOM.pdf` for the office copy */
 export function jobPackFilename(job, kind = 'workshop') {
   return jobFilename(job, kind === 'bom' ? 'BOM' : 'Workshop Pack')
@@ -236,9 +266,19 @@ export async function exportJobPack(job, windowsWithBOM = [], {
     return downloadWithAppendix(doc, null, jobPackFilename(job, 'bom'))
   }
 
+  // The front page carries the labour the job is budgeted for, in a strip
+  // under the header, so the floor knows the time it has before it starts.
+  // Every later page keeps the plain header.
+  const labour = jobLabourHours(calcJobSummary(windowsWithBOM, jobExtras))
+  const drawPackHeader = (title, pageNum) => {
+    const y = drawHeader(title, pageNum)
+    if (pageNum !== 1) return y
+    return drawLabourStrip(doc, labour, y)
+  }
+
   drawCutSheet(doc, {
     job, windowsWithBOM, optionDefsFor, suppliers, kinds, products, stock,
-    drawHeader, pageNum: 1, startOnNewPage: false,
+    drawHeader: drawPackHeader, pageNum: 1, startOnNewPage: false,
   })
   return downloadWithAppendix(doc, job?.po_pdf_url || null, jobPackFilename(job))
 }
