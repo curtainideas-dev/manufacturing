@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, Fragment } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon, TrashIcon, GripIcon, CopyIcon } from '../components/Icons'
-import { buildWindowBOM, calcJobSummary, applyFabricNesting, missingAnswers, fabricSelectionFor, substitutionsFor, buildJobExtraLines, jobProductType, fmt, fmtQty } from '../lib/bomEngine'
+import { buildWindowBOM, calcJobSummary, applyFabricNesting, missingAnswers, fabricSelectionFor, substitutionsFor, buildJobExtraLines, jobProductType, jobLabourHours, fmtHours, fmt, fmtQty } from '../lib/bomEngine'
 import { describeCombo } from '../lib/pricingCombos'
 import { STAGES, MOVES, stageIndex, isEditableStage, isProductionStage } from '../lib/jobStages'
 import WindowGrid from '../components/WindowGrid'
@@ -222,6 +222,7 @@ export default function JobDetail({
     ].filter(g => g.rows.length > 0)
   }, [jobSummary])
   const jobTotal   = jobSummary.reduce((s, r) => s + r.total_cost, 0)
+  const labour     = useMemo(() => jobLabourHours(jobSummary), [jobSummary])
 
   /* ------------------------------------------------------------- stages --
    * Received and To check can still change; from Ready to make on the job is
@@ -633,6 +634,14 @@ export default function JobDetail({
                   <div className="field-label" style={{ marginBottom: 2 }}>Margin</div>
                   <div style={{ fontSize: 17, fontWeight: 700, color: marginPct == null ? 'var(--warm-300)' : marginPct < 0 ? 'var(--danger)' : 'var(--accent-dark)' }}>
                     {marginPct == null ? '—' : `${marginPct.toFixed(0)}%`}
+                  </div>
+                </div>
+                <div title={labour.lines.length > 1
+                  ? labour.lines.map(l => `${l.name}: ${fmtHours(l.hours)}`).join('\n')
+                  : 'Labour hours budgeted from the labour lines in the BOM'}>
+                  <div className="field-label" style={{ marginBottom: 2 }}>Labour</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: labour.lines.length ? 'var(--ink)' : 'var(--warm-300)' }}>
+                    {labour.lines.length ? fmtHours(labour.total) : '—'}
                   </div>
                 </div>
               </div>
