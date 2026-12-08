@@ -3,18 +3,34 @@ import { XIcon } from './Icons'
 import { getStock } from '../lib/stockEngine'
 
 /**
- * Component picker for stock labels (93 x 29mm DK). Lists pack + bar
- * components (labour has no physical stock to label), one row per
- * component + colour combination. Ticked rows print one label each.
+ * How the part is bought, for the label: "Pack of 50", "5800mm bars".
+ * Empty when there is nothing worth saying (a pack of one, or fabric).
+ */
+const packSizeOf = (c) => {
+  if (c.order_type === 'bar') return c.bar_length_mm ? `${Number(c.bar_length_mm)}mm bars` : ''
+  if (c.order_type === 'fabric') return ''
+  const n = Number(c.pack_qty) || 1
+  return n > 1 ? `Pack of ${n}` : ''
+}
+
+/**
+ * Component picker for stock / reorder labels (93 x 29mm DK). Lists pack +
+ * bar components (labour has no physical stock to label), one row per
+ * component + colour combination. Ticked rows print one label each; the QR
+ * code on each is a reorder link for that exact part and colour.
  */
 export default function ComponentLabelsModal({ open, components, suppliers, stockMap, onClose, onPrint, printing }) {
   const [search, setSearch]     = useState('')
   const [selected, setSelected] = useState({})
+  // Label names typed over the library name, by row key. Only for this print:
+  // the component itself keeps its name.
+  const [names, setNames]       = useState({})
 
   useEffect(() => {
     if (open) {
       setSearch('')
       setSelected({})
+      setNames({})
     }
   }, [open])
 
@@ -42,6 +58,9 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
         const stock    = getStock(stockMap, c, v)
         out.push({
           key: `${c.id}__${suffix}`,
+          componentId: c.id,
+          suffix,
+          packSize: packSizeOf(c),
           name: c.name,
           colour: v?.name || '',
           partNumber,
@@ -60,29 +79,43 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
 
   const toggle = (key) => setSelected(s => ({ ...s, [key]: !s[key] }))
   const selectedRows = rows.filter(r => selected[r.key])
+  const labelName = (r) => (names[r.key] ?? r.name).trim() || r.name
 
-  const Section = ({ title, list }) => list.length === 0 ? null : (
+  // A plain function, not a component: a component defined in here would be
+  // a new type every render, remounting the name box and losing focus on
+  // every keystroke.
+  const renderSection = (title, list) => list.length === 0 ? null : (
     <div style={{ marginBottom: 12 }}>
       <div style={{
         fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
         letterSpacing: '0.08em', color: 'var(--warm-300)', padding: '6px 0',
       }}>{title}</div>
       {list.map(r => (
-        <label key={r.key} style={{
-          display: 'flex', alignItems: 'center', gap: 10,
-          padding: '9px 0', borderBottom: '1px solid var(--warm-100)', cursor: 'pointer',
-        }}>
-          <input type="checkbox" checked={!!selected[r.key]} onChange={() => toggle(r.key)}
-            style={{ width: 18, height: 18, flexShrink: 0, accentColor: 'var(--accent)' }} />
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 14, fontWeight: 600 }}>
-              {r.name}{r.colour && <span style={{ fontWeight: 400, color: 'var(--warm-300)' }}> · {r.colour}</span>}
+        <div key={r.key} style={{ borderBottom: '1px solid var(--warm-100)', padding: '9px 0' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+            <input type="checkbox" checked={!!selected[r.key]} onChange={() => toggle(r.key)}
+              style={{ width: 18, height: 18, flexShrink: 0, accentColor: 'var(--accent)' }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>
+                {r.name}{r.colour && <span style={{ fontWeight: 400, color: 'var(--warm-300)' }}> · {r.colour}</span>}
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--warm-300)', fontFamily: 'monospace' }}>
+                {r.partNumber || '—'}
+              </div>
             </div>
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', fontFamily: 'monospace' }}>
-              {r.partNumber || '—'}
+          </label>
+          {selected[r.key] && (
+            <div style={{ marginLeft: 28, marginTop: 6 }}>
+              <label className="field-label" htmlFor={`lbl-${r.key}`} style={{ fontSize: 11 }}>
+                Name on label
+              </label>
+              <input id={`lbl-${r.key}`} className="field-input"
+                value={names[r.key] ?? r.name}
+                onChange={e => setNames(n => ({ ...n, [r.key]: e.target.value }))}
+                style={{ fontSize: 14, padding: '6px 8px' }} />
             </div>
-          </div>
-        </label>
+          )}
+        </div>
       ))}
     </div>
   )
@@ -101,6 +134,7 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
         <div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
           <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 10 }}>
             Tick the components to label — one 93 x 29mm sticker per component/colour.
+            Scanning a label's QR code with a phone opens the reorder screen for that part.
           </div>
           <input className="field-input" placeholder="Search name, supplier or part no..."
             value={search} onChange={e => setSearch(e.target.value)}
@@ -112,8 +146,8 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
             </div>
           ) : (
             <>
-              <Section title="Tracks & tubes" list={barSection} />
-              <Section title="Components" list={packSection} />
+              {renderSection('Tracks & tubes', barSection)}
+              {renderSection('Components', packSection)}
             </>
           )}
         </div>
@@ -122,7 +156,7 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
           <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" style={{ flex: 2 }}
             disabled={printing || selectedRows.length === 0}
-            onClick={() => onPrint(selectedRows)}>
+            onClick={() => onPrint(selectedRows.map(r => ({ ...r, name: labelName(r) })))}>
             {printing ? 'Generating…' : `Print ${selectedRows.length} label${selectedRows.length !== 1 ? 's' : ''}`}
           </button>
         </div>

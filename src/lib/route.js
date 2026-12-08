@@ -61,3 +61,34 @@ export function parsePath(pathname) {
     winId: tab === 'bom' && parts[3] === 'windows' ? (parts[4] || null) : null,
   }
 }
+
+/* ==========================================================================
+ * Reorder links — what the QR code on a component's stock label holds.
+ *
+ *   /r/<componentId>            a part with no colours
+ *   /r/<componentId>/<suffix>   one colour of it, by its part-number suffix
+ *
+ * Kept short on purpose: the shorter the link, the fewer squares in the QR
+ * code, and the bigger each square prints on a 29mm label — which is what
+ * decides whether a phone camera reads it first time.
+ *
+ * Scanning opens the workshop app with the add-to-order step for that part,
+ * so it lands on the supplier's open draft, or starts one.
+ * ========================================================================== */
+
+export const PRODUCTION_URL = 'https://mfg.curtainideas.com.au'
+
+/** The full link for a label. A label printed from a dev machine still points at the live app. */
+export function reorderUrl(componentId, suffix = '') {
+  const host = window.location.hostname
+  const local = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost')
+  const origin = local ? PRODUCTION_URL : window.location.origin
+  return `${origin}/r/${componentId}${suffix ? `/${encodeURIComponent(suffix)}` : ''}`
+}
+
+/** { componentId, suffix } for a reorder link, or null for any other path. */
+export function parseReorderPath(pathname) {
+  const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean)
+  if (parts[0] !== 'r' || !parts[1]) return null
+  return { componentId: parts[1], suffix: parts[2] ? decodeURIComponent(parts[2]) : '' }
+}

@@ -47,7 +47,7 @@ import { exportPurchaseOrderPDF } from './lib/exportPOPdf'
 import { planJobDeduction } from './lib/autoDeduct'
 import { exportProductPricingXLSX, exportAllTrackPricingXLSX } from './lib/exportPricing'
 import { productCopy, recipeCopy } from './lib/duplicateProduct'
-import { buildPath, parsePath, DEFAULT_TAB } from './lib/route'
+import { buildPath, parsePath, parseReorderPath, DEFAULT_TAB } from './lib/route'
 import { stageOf, isEditableStage, isFrozenStage } from './lib/jobStages'
 import './index.css'
 
@@ -1478,11 +1478,11 @@ export default function App() {
     await loadAll()
   }
 
-  const handleAddToPO = (component, colourVariant) => {
+  const handleAddToPO = useCallback((component, colourVariant) => {
     setAddToPOComp(component)
     setAddToPOColour(colourVariant)
     setAddToPOOpen(true)
-  }
+  }, [])
 
   /**
    * Put parts on a supplier's open draft order, starting one only when there
@@ -2416,9 +2416,29 @@ export default function App() {
   useEffect(() => {
     if (loading || routeReadyRef.current) return
     routeReadyRef.current = true
-    const landed = applyPath(window.location.pathname)
+
+    // A scanned reorder label: land on Stock with the add-to-order step open
+    // for that part, so the scan only needs a quantity confirmed.
+    const scan = parseReorderPath(window.location.pathname)
+    const landed = applyPath(scan ? buildPath({ tab: 'stock' }) : window.location.pathname)
     if (landed !== window.location.pathname) window.history.replaceState(null, '', landed)
-  }, [loading, applyPath])
+
+    if (scan) {
+      const component = components.find(c => c.id === scan.componentId)
+      const colour = scan.suffix
+        ? (component?.colour_variants || []).find(v => v.suffix === scan.suffix) || null
+        : null
+      if (!component || (scan.suffix && !colour)) {
+        showToast('This label’s part is no longer in the component library', 'error')
+      } else if (!component.supplier_id) {
+        showToast(`${component.name} has no supplier to order from`, 'error')
+      } else {
+        // Once, on arrival from a scanned link — the same one-off sync from
+        // the address bar that applyPath above does.
+        handleAddToPO(component, colour) // eslint-disable-line react-hooks/set-state-in-effect
+      }
+    }
+  }, [loading, applyPath, components, showToast, handleAddToPO])
 
   // Every move after that is a history entry.
   useEffect(() => {
@@ -2857,6 +2877,13 @@ export default function App() {
         supplier={suppliers.find(s => s.id === addToPOComp?.supplier_id) || null}
         po={openPOFor(purchaseOrders, addToPOComp?.supplier_id)}
         willCreate={!openPOFor(purchaseOrders, addToPOComp?.supplier_id)}
+        existingQty={(() => {
+          const po = openPOFor(purchaseOrders, addToPOComp?.supplier_id)
+          if (!po || !addToPOComp) return 0
+          const key = poLineKey(addToPOComp.id, addToPOColour, null)
+          const hit = (poLinesMap[po.id] || []).find(l => poLineKey(l.component_id, l.colour_variant, l.roll_width_mm) === key)
+          return Number(hit?.qty_ordered) || 0
+        })()}
         stockMap={stockMap}
         onClose={() => setAddToPOOpen(false)}
         onAdd={handleSaveAddToPO}

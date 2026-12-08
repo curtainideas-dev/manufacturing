@@ -16,9 +16,13 @@ import { orderUnitInfo, suggestReorderQty, poDisplayNumber } from '../lib/poEngi
  * — and when there is no open draft for that supplier, that one is about to
  * be started. That is the usual case rather than the exception here: most
  * suppliers have no draft open at any given moment.
+ *
+ * Also opened by scanning a component label's QR code (see lib/route.js),
+ * which can happen for a part already on the draft. existingQty says so, so a
+ * second scan reads as "adding on top" rather than quietly doubling the line.
  */
 export default function AddToPOModal({
-  open, component, colourVariant, supplier, po, willCreate, stockMap,
+  open, component, colourVariant, supplier, po, willCreate, existingQty = 0, stockMap,
   onClose, onAdd, saving,
 }) {
   const [qty, setQty] = useState('')
@@ -91,7 +95,9 @@ export default function AddToPOModal({
             <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2 }}>
               {willCreate
                 ? 'No order is open for them, so one will be started with this line on it.'
-                : 'Their open draft — this is added to it.'}
+                : existingQty > 0
+                  ? `Already ${existingQty} ${unitWord}${existingQty !== 1 ? 's' : ''} of this on it — this quantity is added on top.`
+                  : 'Their open draft — this is added to it.'}
             </div>
           </div>
 

@@ -26,9 +26,10 @@
  *     across multiple stickers when the list is long.
  *   - exportComponentLabels: 93 x 29 mm DK die-cut label, one per selected
  *     stock component (or component + colour). Name is the largest element
- *     (used to identify the part when picking), part number + colour below it
- *     for reordering, supplier + min qty on the bottom row, and a QR code
- *     (encoding the part number) on the right for future scanning.
+ *     (used to identify the part when picking, and editable at print time),
+ *     part number, colour and pack size below it, supplier + min qty on the
+ *     bottom row, and a reorder QR code on the right: scanned with a phone,
+ *     it opens the add-to-order step for that part.
  *
  * All print on a Brother QL-700 / QL-800 (black-only direct thermal). Most
  * labels use the 62 mm continuous roll; component labels use a 93 x 29 mm DK
@@ -42,6 +43,7 @@
 import { printPDF } from './printPDF'
 import { labelSpecs, jobProductType } from './bomEngine'
 import { assemblySpec } from './exportCutSheet'
+import { reorderUrl } from './route'
 
 // ---- Sizes (mm) ----
 const PKG_W = 62, PKG_H = 40   // packaging label
@@ -377,11 +379,16 @@ export async function exportPartsLabels(job, parts) {
   printPDF(doc, saveName('PartsLabels', job))
 }
 
-// ===== Component stock label — 93 x 29 mm DK die-cut =====
-// items: [{ name, partNumber, colour, supplier, minQty, unit }]
-// Name is the largest element (used to identify the part when picking).
-// Part number + colour sit below it for reordering, supplier + min qty on
-// the bottom row, and a QR code (encoding the part number) on the right.
+// ===== Component stock / reorder label — 93 x 29 mm DK die-cut =====
+// items: [{ componentId, suffix, name, partNumber, colour, packSize, supplier, minQty, unit }]
+// Name is the largest element (used to identify the part when picking), and
+// may be a clearer name typed in the print dialog rather than the library's.
+// Part number, then colour + pack size, sit below it; supplier + min qty on
+// the bottom row. The QR code on the right is a reorder link (lib/route.js):
+// scanning it with a phone opens the add-to-order step for this exact part
+// and colour, on the supplier's open draft PO or a new one. It is printed
+// 18mm square, with "Scan to raise PO" under it, so a phone reads it first
+// time off a 300dpi thermal print.
 export async function exportComponentLabels(items) {
   const jsPDF  = await loadJsPDF()
   const qrcode = await loadQRCode()
@@ -392,9 +399,11 @@ export async function exportComponentLabels(items) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [CMP_W, CMP_H] })
   const PW = doc.internal.pageSize.getWidth()
   const M  = 3
-  const QR = 13
+  // 18mm leaves room under it for the "Scan to raise PO" line; at ~0.5mm a
+  // square it still reads first time on a phone.
+  const QR = 18
   const qrX = PW - M - QR
-  const qrY = (CMP_H - QR) / 2
+  const qrY = 3
   const textW = qrX - M - 3   // left column width — 3mm gap before the QR
 
   for (let i = 0; i < list.length; i++) {
@@ -402,8 +411,13 @@ export async function exportComponentLabels(items) {
     const it = list[i]
     doc.setTextColor(0, 0, 0)
 
-    // Part name — biggest element on the label, this is what a picker scans for
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(16)
+    // Part name — biggest element on the label, this is what a picker scans
+    // for. A long name steps down from 16pt to 11pt before it is cut short,
+    // since a name typed in to be clearer is no use with its end missing.
+    doc.setFont('helvetica', 'bold')
+    let nameSize = 16
+    doc.setFontSize(nameSize)
+    while (nameSize > 11 && doc.getTextWidth(it.name) > textW) doc.setFontSize(nameSize -= 0.5)
     doc.text(fitText(doc, it.name, textW), M, 8)
 
     doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.2)
@@ -413,9 +427,10 @@ export async function exportComponentLabels(items) {
     doc.setFont('courier', 'bold'); doc.setFontSize(12)
     doc.text(fitText(doc, it.partNumber || '—', textW), M, 15.5)
 
-    if (it.colour) {
+    const detail = [it.colour, it.packSize].filter(Boolean).join('  ·  ')
+    if (detail) {
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9)
-      doc.text(fitText(doc, it.colour, textW), M, 20)
+      doc.text(fitText(doc, detail, textW), M, 20)
     }
 
     // Supplier (left) + min qty (right)
@@ -426,7 +441,15 @@ export async function exportComponentLabels(items) {
     doc.setFont('helvetica', 'bold')
     doc.text(minLabel, M + textW, 24, { align: 'right' })
 
-    drawQR(doc, qrcode, it.partNumber || it.name, qrX, qrY, QR)
+    drawQR(doc, qrcode,
+      it.componentId ? reorderUrl(it.componentId, it.suffix) : (it.partNumber || it.name),
+      qrX, qrY, QR)
+
+    // Says what the code does, so nobody scans it expecting a stock lookup.
+    if (it.componentId) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7)
+      doc.text('Scan to raise PO', qrX + QR / 2, qrY + QR + 3, { align: 'center' })
+    }
   }
 
   const date = new Date().toISOString().slice(0, 10)
