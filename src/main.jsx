@@ -16,6 +16,8 @@ import './index.css'
  *   /manufacturing  the workshop app; everything under it (a job, an order,
  *                   a setup section) is addressed by lib/route.js
  *   /admin          old address for setup — now a section of the workshop app
+ *   /r/<id>         a reorder QR code off a component label: the workshop app,
+ *                   opening the add-to-order step for that part
  *
  * Routed on the FIRST path segment, so /manufacturing/jobs/<id> is the app.
  * Anything unrecognised falls back to the tiles rather than to the app, so a
@@ -29,6 +31,7 @@ const ROUTES = {
   'romanblinds':   () => <RomanBlinds />,
   'manufacturing': () => <App />,
   'admin':         () => <App />,
+  'r':             () => <App />,   // a reorder QR code — see lib/route.js
 }
 
 const render = ROUTES[segment] || ROUTES['']
