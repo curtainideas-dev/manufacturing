@@ -15,6 +15,17 @@ import SwapComponentModal from '../components/SwapComponentModal'
 import AddExtraLineModal from '../components/AddExtraLineModal'
 import { useDragReorder } from '../hooks/useDragReorder'
 
+/**
+ * Does this part go in the separate parts bag, so its line on the parts label
+ * starts ticked? Brackets and bracket covers by their kind (Track Bracket,
+ * Blind Bracket, and their Cover kinds); wall returns by name, as they have no
+ * kind of their own. Screws are excluded so "Return Bracket Screw" stays off.
+ */
+const isBaggedPart = (c) => {
+  if (!c || /screw/i.test(c.name || '')) return false
+  return /bracket/i.test(c.kind || '') || /\breturn\b/i.test(c.name || '')
+}
+
 // Download icon inline since it's only used here
 const DownloadIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -397,12 +408,14 @@ export default function JobDetail({
     }
   }
 
-  // Parts for the parts-bag label — seed from the job BOM; accessories (pack) ticked by default
+  // Parts for the parts-bag label — seeded from the job BOM. Everything is
+  // listed, but only what actually goes in the bag is ticked by default:
+  // wall returns, brackets and bracket covers.
   const partsInitial = useMemo(() => jobSummary.map(r => ({
     key:      `${r.component.id}_${r.colour_variant?.suffix || ''}`,
     name:     r.component.name + (r.colour_variant?.name ? ` (${r.colour_variant.name})` : ''),
     qty:      fmtQty(r.total_qty),
-    included: r.component?.order_type === 'pack',
+    included: isBaggedPart(r.component),
   })), [jobSummary])
 
   const handlePrintParts = async (selected) => {
