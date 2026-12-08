@@ -3,16 +3,15 @@
  *
  * Thermal-label PDFs for a job:
  *   - exportPackagingLabels: 62 x 40 mm, one per window, goes on the packaging.
- *     A TRACK gets logo, item i/n, customer, job #, window, product, W×H and
- *     the two dates.
+ *     A TRACK gets logo, item i/n, customer, job #, window, product and W×H,
+ *     with customer and window the largest lines. No dates.
  *
  *     A BLIND gets a different label, because a different set of facts is
  *     what gets checked against the order when the box is opened — and the
  *     ones that are wrong are remakes, not annoyances. It carries the finished
  *     size, the fabric and its colour, the base bar colour, the control side
- *     and whether it is an over or under roll. The product name and the two
- *     dates come off to make room: on a 62 x 40mm label something has to, and
- *     of everything there those are what nobody at the other end is checking.
+ *     and whether it is an over or under roll. The product name comes off to
+ *     make room: on a 62 x 40mm label something has to.
  *
  *     Which parts print as spec is the on_label tick on the KIND (see
  *     supabase_kind_on_label.sql), not a hard-coded search for "base rail" —
@@ -135,14 +134,6 @@ async function loadMonoLogo() {
   }
 }
 
-// Format a 'YYYY-MM-DD' date string as dd/mm/yyyy (en-AU); '—' when empty.
-function fmtDate(d) {
-  if (!d) return '—'
-  const dt = new Date(`${d}T00:00:00`)
-  if (isNaN(dt)) return '—'
-  return dt.toLocaleDateString('en-AU', { day: '2-digit', month: '2-digit', year: 'numeric' })
-}
-
 // Truncate a string to fit maxWidth (mm) at the current font, adding an ellipsis.
 function fitText(doc, text, maxWidth) {
   const str = String(text ?? '')
@@ -164,10 +155,10 @@ function saveName(prefix, job) {
 // exactly what the cut sheet and the stock deduction read.
 function fabricOf(win) {
   const line = (win.bom || []).find(l => l.product_component_id === 'fabric-slot')
+  // Name and colour only: the fabric code is not what anyone checks the
+  // blind against.
   if (!line?.component) return null
-  const name = line.component.fabric_code
-    ? `${line.component.fabric_code} ${line.component.name}`
-    : line.component.name
+  const name = line.component.name
   return line.colour_variant?.name ? `${name} · ${line.colour_variant.name}` : name
 }
 
@@ -195,42 +186,41 @@ export async function exportPackagingLabels(job, windowsWithBOM, products, {
     const product = products.find(p => p.id === win.product_id)
     const headerBottom = drawLogoHeader(doc, logo, PW, `${i + 1}/${windows.length}`)
 
-    // A blind fits six lines between the rule and the QL's unprintable
-    // bottom margin, and only just: the last baseline lands at ~35.3mm on a
-    // 40mm label. The leading below is measured to that, so a line added here
-    // does not quietly print off the bottom edge.
-    let y = headerBottom + (isBlindJob ? 3.8 : 4)
+    let y = headerBottom + 4
 
     if (isBlindJob) {
       /* ---------------------------------------------------------- a blind --
        * Ordered top to bottom by what gets checked first when the box is
        * opened: whose it is, which window, then the size, then the three
        * specs that decide whether the blind is right or is a remake.
+       *
+       * Customer and window are the two biggest lines, at the same sizes as
+       * the track label. Six lines then fit between the rule and the QL's
+       * unprintable bottom margin only just: the last baseline lands at
+       * ~36.3mm on a 40mm label. The leading below is measured to that, so a
+       * line added here does not quietly print off the bottom edge.
        * ------------------------------------------------------------------ */
-      const jobNo = job.job_number ? `#${job.job_number}` : 'No job #'
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5)
-      const jobW = doc.getTextWidth(jobNo)
-      doc.text(fitText(doc, job.customer_name || 'Untitled', textW - jobW - 3), M, y)
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8)
-      doc.text(jobNo, PW - M, y, { align: 'right' })
-      y += 4.3
+      y += 0.8
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(14)
+      doc.text(fitText(doc, job.customer_name || 'Untitled', textW), M, y)
+      y += 5
 
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(10)
-      doc.text(fitText(doc, win.label || `Window ${i + 1}`, textW), M, y)
-      y += 4.9
-
-      // The size, and the biggest thing on the label. Finished, as ordered —
-      // never the cut size, which is a different number and belongs at the
-      // saw, not on a box going to a customer.
       doc.setFont('helvetica', 'bold'); doc.setFontSize(13)
+      doc.text(fitText(doc, win.label || `Window ${i + 1}`, textW), M, y)
+      y += 4.8
+
+      // The size. Finished, as ordered — never the cut size, which is a
+      // different number and belongs at the saw, not on a box going to a
+      // customer.
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12)
       doc.text(fitText(doc, `${win.width_mm} × ${win.drop_mm}`, textW - 16), M, y)
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7)
       doc.text('W × H mm', PW - M, y, { align: 'right' })
-      y += 4.3
+      y += 3.6
 
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5)
       doc.text(fitText(doc, fabricOf(win) || 'Fabric —', textW), M, y)
-      y += 3.2
+      y += 3
 
       // Whatever kinds are ticked for the label — the base bar and its colour
       // on the standard setup.
@@ -238,7 +228,7 @@ export async function exportPackagingLabels(job, windowsWithBOM, products, {
       if (specs.length > 0) {
         doc.text(fitText(doc, specs.map(sp => `${sp.role}: ${sp.value}`).join('   '), textW), M, y)
       }
-      y += 3.3
+      y += 3.6
 
       // The two that are a remake if they are the wrong way round, so they
       // print bold and last, where the eye lands.
@@ -249,24 +239,27 @@ export async function exportPackagingLabels(job, windowsWithBOM, products, {
         roll || 'Roll —',
       ].join('   ·   '), textW), M, y)
     } else {
-      /* ---------------------------------------------------------- a track -- */
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(11)
-      doc.text(fitText(doc, job.customer_name || 'Untitled', textW), M, y); y += 4
+      /* ---------------------------------------------------------- a track --
+       * Customer and window are what the team reads off the box, so they are
+       * the two biggest lines. The DOM/DOI dates came off to make room: the
+       * size is now the last line, its baseline at ~34.7mm on a 40mm label.
+       * ------------------------------------------------------------------ */
+      y += 1
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(14)
+      doc.text(fitText(doc, job.customer_name || 'Untitled', textW), M, y); y += 4.2
 
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8)
-      doc.text(fitText(doc, job.job_number ? `Job #${job.job_number}` : 'No job #', textW), M, y); y += 4.5
+      doc.text(fitText(doc, job.job_number ? `Job #${job.job_number}` : 'No job #', textW), M, y); y += 5.2
 
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(10)
-      doc.text(fitText(doc, win.label || `Window ${i + 1}`, textW), M, y); y += 3.5
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13)
+      doc.text(fitText(doc, win.label || `Window ${i + 1}`, textW), M, y); y += 4
 
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8)
-      doc.text(fitText(doc, product?.name || '—', textW), M, y); y += 4
+      doc.text(fitText(doc, product?.name || '—', textW), M, y); y += 4.8
 
       doc.setFont('helvetica', 'bold'); doc.setFontSize(10)
-      doc.text(fitText(doc, `${win.width_mm} × ${win.drop_mm} mm  (W × H)`, textW), M, y); y += 4
-
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5)
-      doc.text(fitText(doc, `DOM ${fmtDate(job.date_manufacture)}    DOI ${fmtDate(job.date_invoice)}`, textW), M, y)
+      // Width only: a track has no height to check.
+      doc.text(fitText(doc, `Width ${win.width_mm} mm`, textW), M, y)
     }
   }
 
