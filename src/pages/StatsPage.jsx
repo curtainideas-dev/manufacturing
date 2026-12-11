@@ -176,7 +176,7 @@ export default function StatsPage({ jobs, costs, typeOf, onOpen, onSetSellPrice 
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, padding: '0 16px 10px' }}>
           <Tile label="Total earned" value={money(s.earned)} sub={`${s.jobsDone} job${s.jobsDone !== 1 ? 's' : ''} picked up`}
-            tip="Sell prices of jobs that have been picked up, dated by when the job came in." />
+            tip="Sell prices of jobs that have been picked up, counted in the month they were picked up." />
           <Tile label="Total profit" value={money(s.profit)} sub="Sell price less cost"
             tip="Each job's sell price less its frozen cost (today's cost if it isn't frozen yet). Jobs with no cost recorded are left out." />
           <Tile label="Margin" value={pct(s.margin)} sub="Profit ÷ sell price" />
@@ -186,7 +186,7 @@ export default function StatsPage({ jobs, costs, typeOf, onOpen, onSetSellPrice 
           <Tile label="Windows made" value={s.windows.toLocaleString()} />
           <Tile label="Sell per window" value={money(s.perWindow)} />
           <Tile label="In the pipeline" value={money(s.pipeline)} sub={`${s.pipelineJobs} job${s.pipelineJobs !== 1 ? 's' : ''} not picked up yet`}
-            tip="Sell prices of jobs that are priced but not picked up yet. Not counted in earned or profit." />
+            tip="Sell prices of jobs that are priced but not picked up yet, dated by when the job came in. Not counted in earned or profit." />
           <Tile label="Sold below cost" tone={losses.length ? 'danger' : undefined}
             value={`${losses.length} job${losses.length !== 1 ? 's' : ''}`} sub={losses.length ? `${money(s.lossTotal)} in total` : 'None'} />
         </div>
