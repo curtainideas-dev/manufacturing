@@ -14,6 +14,8 @@ import InfoTip from '../components/InfoTip'
 import SwapComponentModal from '../components/SwapComponentModal'
 import AddExtraLineModal from '../components/AddExtraLineModal'
 import { useDragReorder } from '../hooks/useDragReorder'
+import { clickable } from '../lib/clickable'
+import { useConfirm } from '../components/ConfirmDialog'
 
 /**
  * Does this part go in the separate parts bag, so its line on the parts label
@@ -60,7 +62,7 @@ const FabricRollChoice = ({ rolls = [], choice = {}, onChange, frozen = false })
   const orderAll = choice.source === 'order'
 
   const pill = (active) => ({
-    padding: '4px 10px', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', borderRadius: 6,
+    padding: '4px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer', borderRadius: 6,
     border: `1.5px solid ${active ? 'var(--accent)' : 'var(--warm-200)'}`,
     background: active ? '#fff' : 'var(--warm-100)',
     color: active ? 'var(--accent-dark)' : 'var(--ink)',
@@ -122,7 +124,7 @@ const FabricRollChoice = ({ rolls = [], choice = {}, onChange, frozen = false })
       </div>
 
       {frozen && (
-        <div style={{ marginTop: 6, fontSize: 11 }}>
+        <div style={{ marginTop: 6, fontSize: 12 }}>
           This job's cost was fixed when it was checked. Changes here alter the cut sheet and
           fabric summary, not the cost.
         </div>
@@ -137,6 +139,7 @@ export default function JobDetail({
   allComponents = [], suppliers = [], stockMap = {}, stockBars = [], kinds = [],
   onBack, onUpdate, onDelete, onAddWindow, onOpenWindow, onDuplicateWindow, onUpdateWindow, onReorderWindows, onMove, onAttachPO, poUploading, onRecordOffcuts, pendingOffcutCount = 0, onOrderFabric,
 }) {
+  const confirm = useConfirm()
   const [tab, setTab]         = useState('windows')
   const [exporting, setExporting] = useState(null) // 'workshop' | 'bom' | null
   const [cutting, setCutting]     = useState(false)
@@ -303,10 +306,12 @@ export default function JobDetail({
    * decision rather than an accident.
    */
   const handleExport = async (kind = 'workshop') => {
-    if (kind === 'workshop' && !job.po_pdf_url && !window.confirm(
-      'This job has no PO attached, so the pack will end after the cut sheet '
-      + 'with nothing to check the build against.\n\nGenerate it anyway?'
-    )) return
+    if (kind === 'workshop' && !job.po_pdf_url && !await confirm({
+      title: 'No PO attached',
+      message: 'The pack will end after the cut sheet, with nothing to check the build against.',
+      confirmLabel: 'Make the pack anyway',
+      danger: false,
+    })) return
 
     setExporting(kind)
     try {
@@ -317,10 +322,13 @@ export default function JobDetail({
       // Attached but unreachable is a different problem from never attached,
       // and the person who just downloaded a short pack needs to know which.
       if (kind === 'workshop' && job.po_pdf_url && !res.merged) {
-        window.alert(
-          'The pack was saved, but the attached PO could not be read and is not in it.\n\n'
-          + 'Open the PO from the job to check it is still there.'
-        )
+        await confirm({
+          title: 'The PO isn\u2019t in the pack',
+          message: 'The pack was saved, but the attached PO couldn\u2019t be read. Open the PO from the job to check it\u2019s still there.',
+          confirmLabel: 'OK, got it',
+          cancelLabel: null,
+          danger: false,
+        })
       }
     } finally {
       setExporting(null)
@@ -750,7 +758,7 @@ export default function JobDetail({
                       transition: drag ? 'none' : 'opacity 0.15s',
                     }}>
                       {lineAbove && dropLine}
-                    <div className="component-item" onClick={() => onOpenWindow(win, idx)}>
+                    <div className="component-item" {...clickable(() => onOpenWindow(win, idx))}>
                       {canReorder && (
                         <div
                           onPointerDown={e => startDrag(idx, e)}
@@ -770,7 +778,7 @@ export default function JobDetail({
                           {win.label || `Window ${idx + 1}`}
                           {missing.length > 0 && (
                             <span style={{
-                              fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+                              fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
                               borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)',
                             }}>incomplete</span>
                           )}
@@ -783,13 +791,13 @@ export default function JobDetail({
                           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 5 }}>
                             {optionTags.map((t, i) => (
                               <span key={`o${i}`} style={{
-                                fontSize: 10, fontWeight: 700, padding: '1px 6px',
+                                fontSize: 12, fontWeight: 700, padding: '1px 6px',
                                 borderRadius: 4, background: 'var(--accent-bg)', color: 'var(--accent-dark)',
                               }}>{t}</span>
                             ))}
                             {carrierTags.map((t, i) => (
                               <span key={`c${i}`} style={{
-                                fontSize: 10, fontWeight: 700, padding: '1px 6px',
+                                fontSize: 12, fontWeight: 700, padding: '1px 6px',
                                 borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)',
                               }}>{t}</span>
                             ))}
@@ -880,7 +888,7 @@ export default function JobDetail({
                     marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
                   }}>
                     <div>
-                      <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>Total job cost</div>
+                      <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>Total job cost</div>
                       <div style={{ fontSize: 28, fontWeight: 700 }}>${fmt(jobTotal)}</div>
                     </div>
                     <div style={{ textAlign: 'right', opacity: 0.75, fontSize: 13 }}>
@@ -893,7 +901,7 @@ export default function JobDetail({
                   {jobSwapList.length > 0 && (
                     <div className="card card-body" style={{ marginBottom: 16 }}>
                       <div style={{
-                        fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+                        fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
                         letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8,
                       }}>
                         Component swaps · whole job
@@ -915,13 +923,13 @@ export default function JobDetail({
                           </div>
                           {isReceived && (
                             <button onClick={() => clearSwap(s.fromId)}
-                              style={{ fontSize: 11.5, color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, flexShrink: 0 }}>
+                              style={{ fontSize: 12, color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, flexShrink: 0 }}>
                               Revert
                             </button>
                           )}
                         </div>
                       ))}
-                      <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 8 }}>
+                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 8 }}>
                         Applies to every window, except any that has swapped the same part itself.
                       </div>
                     </div>
@@ -932,7 +940,7 @@ export default function JobDetail({
                       display: 'grid', gridTemplateColumns: '1fr 70px 65px 75px',
                       padding: '10px 16px', background: 'var(--warm-100)',
                       borderBottom: '1px solid var(--warm-200)',
-                      fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+                      fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
                       letterSpacing: '0.06em', color: 'var(--warm-300)'
                     }}>
                       <div>Component</div>
@@ -947,7 +955,7 @@ export default function JobDetail({
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                           padding: '8px 16px', background: 'var(--warm-100)',
                           borderBottom: '1px solid var(--warm-200)',
-                          fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+                          fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
                           letterSpacing: '0.06em', color: 'var(--warm-300)',
                         }}>
                           <span>{group.emoji} {group.title} ({group.rows.length})</span>
@@ -965,17 +973,17 @@ export default function JobDetail({
                                 {row.component.name}
                                 {row.substituted_from && (
                                   <span style={{
-                                    fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+                                    fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
                                     borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)',
                                   }}>swapped</span>
                                 )}
                               </div>
-                              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>
+                              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                                 {row.component.unit}
                                 {row.component.supplier_pn ? ` · ${row.component.supplier_pn}` : ''}
                               </div>
                               {row.substituted_from && (
-                                <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>
+                                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                                   Recipe: {row.substituted_from.component?.name}
                                   {row.nativeWindows.length > 0 &&
                                     ` · also used as-is by ${row.nativeWindows.join(', ')}`}
@@ -985,7 +993,7 @@ export default function JobDetail({
                                   isn't swapped from here. */}
                               {isReceived && row.component.order_type !== 'fabric' && (
                                 <button onClick={() => setSwapRow(row)}
-                                  style={{ fontSize: 11, color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
+                                  style={{ fontSize: 12, color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
                                   ⇄ {row.substituted_from ? 'Change swap' : 'Swap component'}
                                 </button>
                               )}
@@ -993,7 +1001,7 @@ export default function JobDetail({
                             <div style={{ textAlign: 'right' }}>
                               <div style={{ fontWeight: 500 }}>{fmtQty(row.total_qty)}</div>
                               {row.widthFormulaLabel && (
-                                <div style={{ fontSize: 10, color: 'var(--warm-300)', marginTop: 1 }}>{row.widthFormulaLabel}</div>
+                                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>{row.widthFormulaLabel}</div>
                               )}
                             </div>
                             <div style={{ textAlign: 'right', color: 'var(--warm-300)', fontSize: 13 }}>${fmt(row.unit_cost)}</div>
@@ -1036,7 +1044,7 @@ export default function JobDetail({
                      -------------------------------------------------------- */}
                   <div style={{ marginTop: 20 }}>
                     <div style={{
-                      fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+                      fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
                       letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8,
                     }}>
                       Job extras
@@ -1066,18 +1074,18 @@ export default function JobDetail({
                                   <span style={{ color: 'var(--warm-300)', fontWeight: 400 }}> · {line.colour_variant.name}</span>
                                 )}
                               </div>
-                              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>
+                              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                                 {line.component?.unit}
                                 {line.display_pn ? ` · ${line.display_pn}` : ''}
                               </div>
                               {line.extra_note && (
-                                <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2, fontStyle: 'italic' }}>
+                                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, fontStyle: 'italic' }}>
                                   {line.extra_note}
                                 </div>
                               )}
                               {isReceived && (
                                 <button onClick={() => handleRemoveJobExtra(line)}
-                                  style={{ fontSize: 11, color: 'var(--danger)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
+                                  style={{ fontSize: 12, color: 'var(--danger)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
                                   Remove line
                                 </button>
                               )}

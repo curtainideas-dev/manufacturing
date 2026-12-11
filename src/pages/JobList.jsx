@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { PlusIcon, ChevronRightIcon } from '../components/Icons'
 import NewJobModal from '../components/NewJobModal'
 import { STAGES, stageOf } from '../lib/jobStages'
+import { clickable } from '../lib/clickable'
 
 const formatDate = d => d ? new Date(d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : ''
 
@@ -51,7 +52,7 @@ function JobRow({ job, products, cost, onOpen }) {
   const type  = TYPE_META[jobType(job, products)]
   const count = (job.mfg_windows || job.windows || []).length
   return (
-    <div className="component-item" onClick={() => onOpen(job)}>
+    <div className="component-item" {...clickable(() => onOpen(job))}>
       <div className="component-avatar">{stage.emoji}</div>
       <div className="component-info">
         <div className="component-name">{job.customer_name || 'Untitled job'}</div>
@@ -63,7 +64,7 @@ function JobRow({ job, products, cost, onOpen }) {
       <SellMargin job={job} cost={cost} />
       {type && (
         <span style={{
-          fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 4,
+          fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 4,
           background: type.bg, color: type.fg, flexShrink: 0,
         }}>{type.label}</span>
       )}

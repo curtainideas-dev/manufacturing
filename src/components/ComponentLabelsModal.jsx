@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { XIcon } from './Icons'
 import { getStock } from '../lib/stockEngine'
+import ModalOverlay from './Modal'
 
 /**
  * How the part is bought, for the label: "Pack of 50", "5800mm bars".
@@ -87,7 +88,7 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
   const renderSection = (title, list) => list.length === 0 ? null : (
     <div style={{ marginBottom: 12 }}>
       <div style={{
-        fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+        fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
         letterSpacing: '0.08em', color: 'var(--warm-300)', padding: '6px 0',
       }}>{title}</div>
       {list.map(r => (
@@ -99,14 +100,14 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
               <div style={{ fontSize: 14, fontWeight: 600 }}>
                 {r.name}{r.colour && <span style={{ fontWeight: 400, color: 'var(--warm-300)' }}> · {r.colour}</span>}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', fontFamily: 'monospace' }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', fontFamily: 'monospace' }}>
                 {r.partNumber || '—'}
               </div>
             </div>
           </label>
           {selected[r.key] && (
             <div style={{ marginLeft: 28, marginTop: 6 }}>
-              <label className="field-label" htmlFor={`lbl-${r.key}`} style={{ fontSize: 11 }}>
+              <label className="field-label" htmlFor={`lbl-${r.key}`} style={{ fontSize: 12 }}>
                 Name on label
               </label>
               <input id={`lbl-${r.key}`} className="field-input"
@@ -121,12 +122,12 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
   )
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">Print component labels</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -161,6 +162,6 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

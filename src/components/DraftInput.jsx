@@ -34,7 +34,7 @@ export default function DraftInput({ value, onCommit, parse = v => v, ...props }
       onBlur={e => { commit(); props.onBlur?.(e) }}
       onKeyDown={e => {
         if (e.key === 'Enter') e.currentTarget.blur()
-        if (e.key === 'Escape') { cancelled.current = true; e.currentTarget.blur() }
+        if (e.key === 'Escape') { e.preventDefault(); cancelled.current = true; e.currentTarget.blur() }
         props.onKeyDown?.(e)
       }}
     />

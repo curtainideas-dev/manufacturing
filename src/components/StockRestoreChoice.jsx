@@ -34,7 +34,7 @@ function Choice({ on, title, body, onPick }) {
           <div style={{ fontSize: 13.5, fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
             {title}
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
+          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
             {body}
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function StockRestoreChoice({ plan, restore, onChange, keepBody }
         }}>
           <div style={{
             padding: '8px 12px', background: 'var(--warm-100)',
-            fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+            fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
             letterSpacing: '0.07em', color: 'var(--warm-300)',
           }}>
             Returning
@@ -121,7 +121,7 @@ export default function StockRestoreChoice({ plan, restore, onChange, keepBody }
         <div style={{
           background: 'var(--warning-bg)', borderLeft: '3px solid var(--warning)',
           borderRadius: 'var(--radius-sm)', padding: '10px 12px', marginBottom: 12,
-          fontSize: 11.5, color: 'var(--warning)', lineHeight: 1.5,
+          fontSize: 12, color: 'var(--warning)', lineHeight: 1.5,
         }}>
           <strong>{stuck.length} line{stuck.length !== 1 ? 's' : ''} can’t be returned automatically.</strong>
           {' '}These were deducted before the app recorded what each deduction took off stock,

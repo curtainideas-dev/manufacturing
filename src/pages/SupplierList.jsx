@@ -1,4 +1,5 @@
 import { PlusIcon, ChevronRightIcon } from '../components/Icons'
+import { clickable } from '../lib/clickable'
 
 export default function SupplierList({ suppliers, components, onOpen, onNew }) {
   return (
@@ -30,7 +31,7 @@ export default function SupplierList({ suppliers, components, onOpen, onNew }) {
             ) : suppliers.map(s => {
               const compCount = components.filter(c => c.supplier_id === s.id).length
               return (
-                <div key={s.id} className="component-item" onClick={() => onOpen(s)}>
+                <div key={s.id} className="component-item" {...clickable(() => onOpen(s))}>
                   <div className="component-avatar">🏭</div>
                   <div className="component-info">
                     <div className="component-name">{s.name}</div>
@@ -45,7 +46,7 @@ export default function SupplierList({ suppliers, components, onOpen, onNew }) {
                         −{s.discount}%
                       </div>
                     )}
-                    <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                       {s.email || s.phone || ''}
                     </div>
                   </div>
@@ -57,7 +58,7 @@ export default function SupplierList({ suppliers, components, onOpen, onNew }) {
         </div>
       </div>
 
-      <button className="fab" onClick={onNew}><PlusIcon size={26} /></button>
+      <button className="fab" onClick={onNew} aria-label="Add supplier" title="Add supplier"><PlusIcon size={26} /></button>
     </>
   )
 }

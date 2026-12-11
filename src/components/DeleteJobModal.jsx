@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
 import StockRestoreChoice from './StockRestoreChoice'
+import ModalOverlay from './Modal'
 
 /**
  * Deleting a job that already had stock deducted.
@@ -25,7 +26,7 @@ export default function DeleteJobModal({ open, job, plan, onClose, onConfirm, de
   const windowCount = (job.windows || []).length
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
@@ -36,7 +37,7 @@ export default function DeleteJobModal({ open, job, plan, onClose, onConfirm, de
               {job.job_number ? ` · #${job.job_number}` : ''}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -75,6 +76,6 @@ export default function DeleteJobModal({ open, job, plan, onClose, onConfirm, de
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

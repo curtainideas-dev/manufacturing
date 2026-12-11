@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
 import StockRestoreChoice from './StockRestoreChoice'
+import ModalOverlay from './Modal'
 
 /**
  * Moving a job back from In Progress to Received.
@@ -31,7 +32,7 @@ export default function BackToReceivedModal({ open, job, plan, onClose, onConfir
   const wasLocked = job.locked_total != null || job.price_snapshot
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
@@ -42,7 +43,7 @@ export default function BackToReceivedModal({ open, job, plan, onClose, onConfir
               {job.job_number ? ` · #${job.job_number}` : ''}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -82,6 +83,6 @@ export default function BackToReceivedModal({ open, job, plan, onClose, onConfir
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

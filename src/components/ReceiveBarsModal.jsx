@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 export default function ReceiveBarsModal({ open, component, colourVariant, stock, onClose, onSave, saving }) {
   const [qty, setQty] = useState('')
@@ -16,12 +17,12 @@ export default function ReceiveBarsModal({ open, component, colourVariant, stock
   const valid       = !isNaN(parsed) && parsed > 0
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">Receive Bars</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -89,6 +90,6 @@ export default function ReceiveBarsModal({ open, component, colourVariant, stock
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

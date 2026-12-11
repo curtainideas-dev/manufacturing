@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { XIcon } from './Icons'
 import { orderUnitInfo, suggestReorderQty, poLineKey } from '../lib/poEngine'
 import { orderableWidths } from '../lib/fabricEngine'
+import ModalOverlay from './Modal'
 
 /**
  * Pick items to add to a draft purchase order — components linked to the
@@ -80,12 +81,12 @@ export default function AddPOLinesModal({ open, supplier, components, stockMap, 
   }
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">Add Items{supplier ? ` — ${supplier.name}` : ''}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -118,7 +119,7 @@ export default function AddPOLinesModal({ open, supplier, components, stockMap, 
                   <div style={{ fontSize: 14, fontWeight: 600 }}>
                     {r.component.name}{r.colour_variant ? ` · ${r.colour_variant.name}` : ''}
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                     {already
                       ? (width ? 'Already on this order at this width' : 'Already on this order')
                       : `$${info.price.toFixed(2)} per ${info.label}${width ? ` at ${width.toLocaleString()}mm wide` : ''}`}
@@ -154,6 +155,6 @@ export default function AddPOLinesModal({ open, supplier, components, stockMap, 
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

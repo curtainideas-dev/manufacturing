@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon, CheckIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 /**
  * Record Offcuts
@@ -85,7 +86,7 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
   }
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-handle" />
         <div className="modal-header">
@@ -95,7 +96,7 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
               {job?.customer_name || 'Job'} · what came back off the saw
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -150,7 +151,7 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
                           value={r.roll_width_mm}
                           onFocus={e => e.target.select()}
                           onChange={e => setRow(gi, ri, { roll_width_mm: Number(e.target.value) })} />
-                        <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--warm-300)', pointerEvents: 'none' }}>wide</span>
+                        <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: 'var(--warm-300)', pointerEvents: 'none' }}>wide</span>
                       </div>
                     )}
                     <div style={{ position: 'relative', flex: 1, minWidth: 92 }}>
@@ -159,7 +160,7 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
                         value={r.length_mm}
                         onFocus={e => e.target.select()}
                         onChange={e => setRow(gi, ri, { length_mm: Number(e.target.value) })} />
-                      <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
+                      <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
                     </div>
 
                     {r.added ? (
@@ -168,13 +169,13 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
                         color: 'var(--warm-300)', padding: 2, flexShrink: 0,
                       }}><XIcon size={16} /></button>
                     ) : (
-                      <span style={{ fontSize: 10, color: 'var(--warm-300)', width: 20, flexShrink: 0 }} />
+                      <span style={{ fontSize: 12, color: 'var(--warm-300)', width: 20, flexShrink: 0 }} />
                     )}
                   </div>
                 ))}
 
                 <button onClick={() => addRow(gi)} style={{
-                  fontSize: 11.5, fontWeight: 600, padding: '5px 12px', borderRadius: 6,
+                  fontSize: 12, fontWeight: 600, padding: '5px 12px', borderRadius: 6,
                   border: '1px dashed var(--warm-200)', background: 'none',
                   color: 'var(--warm-300)', cursor: 'pointer',
                 }}>
@@ -197,6 +198,6 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
           </div>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

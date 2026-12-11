@@ -1,4 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../components/Icons'
+import { clickable } from '../lib/clickable'
 
 export default function SupplierDetail({ supplier, components, onBack, onEdit, onEditComponent, onAddComponent }) {
   // Components from this supplier
@@ -88,7 +89,7 @@ export default function SupplierDetail({ supplier, components, onBack, onEdit, o
                 </button>
               </div>
             ) : supplierComponents.map(c => (
-              <div key={c.id} className="component-item" onClick={() => onEditComponent(c)}>
+              <div key={c.id} className="component-item" {...clickable(() => onEditComponent(c))}>
                 <div className="component-avatar">📦</div>
                 <div className="component-info">
                   <div className="component-name">{c.name}</div>

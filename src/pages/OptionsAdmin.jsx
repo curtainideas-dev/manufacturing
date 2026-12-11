@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PlusIcon, TrashIcon, ChevronRightIcon } from '../components/Icons'
 import OptionModal from '../components/OptionModal'
+import { useConfirm } from '../components/ConfirmDialog'
 
 const TYPES = [
   { val: 'track', label: 'Tracks' },
@@ -16,6 +17,7 @@ export default function OptionsAdmin({
   productOptions, onSaveOption, onDeleteOption,
   onSaveChoice, onDeleteChoice, saving,
 }) {
+  const confirm = useConfirm()
   const [type, setType]           = useState('track')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing]     = useState(null)
@@ -32,7 +34,11 @@ export default function OptionsAdmin({
   }
 
   const handleDelete = async (o) => {
-    if (!window.confirm(`Delete "${o.name}"?\n\nIts answers and any recipe lines attached to them are removed too.`)) return
+    if (!await confirm({
+      title: `Delete ${o.name}?`,
+      message: 'Its answers, and any recipe lines attached to them, are removed too. This can\u2019t be undone.',
+      confirmLabel: 'Delete option',
+    })) return
     await onDeleteOption(o.id)
     setModalOpen(false)
   }
@@ -112,17 +118,17 @@ export default function OptionsAdmin({
                     <div style={{ fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       {o.name}
                       {o.required
-                        ? <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>
-                        : <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>optional</span>}
+                        ? <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>
+                        : <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>optional</span>}
                       {o.spec_only &&
-                        <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec only</span>}
+                        <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec only</span>}
                     </div>
-                    <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                       <code>{o.code}</code>
                       {parent && ` · asked when ${parent.name} is ${(parent.choices || []).find(c => c.value === o.depends_on_value)?.label || o.depends_on_value}`}
                     </div>
                     {parent && Object.keys(forced).length > 0 && (
-                      <div style={{ fontSize: 11.5, color: 'var(--accent-dark)', marginTop: 3 }}>
+                      <div style={{ fontSize: 12, color: 'var(--accent-dark)', marginTop: 3 }}>
                         otherwise: {Object.entries(forced).map(([pv, mv]) => {
                           const pl = (parent.choices || []).find(c => c.value === pv)?.label || pv
                           const ml = (o.choices || []).find(c => c.value === mv)?.label || mv
@@ -136,7 +142,7 @@ export default function OptionsAdmin({
 
                 {/* Answers */}
                 <div style={{ padding: '10px 14px 12px' }}>
-                  <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 7 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 7 }}>
                     Answers ({(o.choices || []).length})
                   </div>
                   {(o.choices || []).map(c => (
@@ -146,9 +152,9 @@ export default function OptionsAdmin({
                     }}>
                       <div style={{ flex: 1 }}>
                         <span style={{ fontSize: 13, fontWeight: 600 }}>{c.label}</span>
-                        <span style={{ fontSize: 11, color: 'var(--warm-300)', marginLeft: 6 }}><code>{c.value}</code></span>
+                        <span style={{ fontSize: 12, color: 'var(--warm-300)', marginLeft: 6 }}><code>{c.value}</code></span>
                         {c.selectable === false && (
-                          <span style={{ fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
                             auto only
                           </span>
                         )}
@@ -160,12 +166,16 @@ export default function OptionsAdmin({
                           : 'Hide the button — reachable only when another answer decides it'}
                         style={{
                           background: 'none', border: '1px solid var(--warm-200)', borderRadius: 5,
-                          cursor: 'pointer', fontSize: 11, color: 'var(--warm-300)', padding: '2px 7px',
+                          cursor: 'pointer', fontSize: 12, color: 'var(--warm-300)', padding: '2px 7px',
                         }}>
                         {c.selectable === false ? 'Offer as button' : 'Hide button'}
                       </button>
-                      <button onClick={() => {
-                        if (window.confirm(`Delete answer "${c.label}"?\n\nRecipe lines attached to it are removed too.`)) onDeleteChoice(c.id)
+                      <button aria-label={`Delete answer ${c.label}`} title="Delete answer" onClick={async () => {
+                        if (await confirm({
+                          title: `Delete the answer ${c.label}?`,
+                          message: 'Recipe lines attached to it are removed too. This can\u2019t be undone.',
+                          confirmLabel: 'Delete answer',
+                        })) onDeleteChoice(c.id)
                       }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', padding: 2 }}>
                         <TrashIcon size={13} />
                       </button>

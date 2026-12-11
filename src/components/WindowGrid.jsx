@@ -164,11 +164,11 @@ export default function WindowGrid({
                 <td style={{ textAlign: 'right', fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap' }}>${fmt(cost)}</td>
                 <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
                   {editable && (
-                    <button className="grid-icon-btn" title="Duplicate this window" onClick={() => onDuplicate(idx)}>
+                    <button aria-label="Duplicate this window" className="grid-icon-btn" title="Duplicate this window" onClick={() => onDuplicate(idx)}>
                       <CopyIcon />
                     </button>
                   )}
-                  <button className="grid-icon-btn" title="Open this window: swaps, parts, extras"
+                  <button aria-label="Open this window: swaps, parts, extras" className="grid-icon-btn" title="Open this window: swaps, parts, extras"
                     onClick={() => onOpen(win, idx)}>
                     <ChevronRightIcon size={15} />
                   </button>

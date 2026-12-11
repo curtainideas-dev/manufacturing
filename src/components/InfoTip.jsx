@@ -36,6 +36,7 @@ export default function InfoTip({ children }) {
   return (
     <span ref={ref} className="info-tip" tabIndex={0} aria-label="More info"
       onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}
+      onKeyDown={e => { if (e.key === 'Escape' && open) { e.preventDefault(); hide() } }}
       onClick={e => e.stopPropagation()}>
       i
       {open && createPortal(

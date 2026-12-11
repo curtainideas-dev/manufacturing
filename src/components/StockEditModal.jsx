@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 export default function StockEditModal({ open, component, colourVariant, stock, onClose, onSave, saving }) {
   const [qtyOnHand, setQtyOnHand]   = useState(0)
@@ -17,7 +18,7 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
   const colourName = colourVariant?.name || null
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
@@ -25,7 +26,7 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
             {component.name}
             {colourName && <span style={{ fontSize: 14, color: 'var(--warm-300)', fontWeight: 400, marginLeft: 8 }}>{colourName}</span>}
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -47,7 +48,7 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
               <input className="field-input" type="number" step="1" min="0"
                 value={qtyOnHand} onChange={e => setQtyOnHand(e.target.value)}
                 style={{ fontSize: 22, fontWeight: 700, textAlign: 'right' }} />
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
                 Current stock level
               </div>
             </div>
@@ -56,7 +57,7 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
               <input className="field-input" type="number" step="1" min="0"
                 value={qtyMinimum} onChange={e => setQtyMinimum(e.target.value)}
                 style={{ fontSize: 22, fontWeight: 700, textAlign: 'right' }} />
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
                 Alert + PO below this
               </div>
             </div>
@@ -72,6 +73,6 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

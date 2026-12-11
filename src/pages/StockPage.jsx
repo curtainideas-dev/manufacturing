@@ -213,7 +213,7 @@ export default function StockPage({
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>
                 Total Stock Value
               </div>
               <div style={{ fontSize: 26, fontWeight: 700 }}>${fmtMoney(value.total)}</div>
@@ -277,7 +277,7 @@ export default function StockPage({
                           }}>
                             {fmtQty(qty)}
                           </div>
-                          <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>{c.unit}</div>
+                          <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>{c.unit}</div>
                         </div>
                         <AddToPOButton
                           component={c}
@@ -348,7 +348,7 @@ export default function StockPage({
                           <div style={{ fontWeight: 700, fontSize: 15 }}>
                             {c.name}{colourLabel}
                           </div>
-                          {pn && <div style={{ fontSize: 11, opacity: 0.65, marginTop: 2 }}>{pn}</div>}
+                          {pn && <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{pn}</div>}
                         </div>
                         <div style={{ textAlign: 'right' }}>
                           {/* With no bar length the full bars contribute an
@@ -357,7 +357,7 @@ export default function StockPage({
                           <div style={{ fontSize: 13, fontWeight: 700 }}>
                             {knownLen || fullBars === 0 ? `${fmt(totalAvailableMm)}mm` : '—'}
                           </div>
-                          <div style={{ fontSize: 10, opacity: 0.65 }}>
+                          <div style={{ fontSize: 12, opacity: 0.65 }}>
                             {knownLen || fullBars === 0 ? 'total available' : 'needs a bar length'}
                           </div>
                         </div>
@@ -375,7 +375,7 @@ export default function StockPage({
                               ? `(${barLenMm.toLocaleString()}mm each)`
                               : '· no bar length set'}
                           </div>
-                          <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>
+                          <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                             Min: {minimum} bars
                           </div>
                         </div>
@@ -389,7 +389,7 @@ export default function StockPage({
                             }}>
                               {fullBars}
                             </div>
-                            <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>bars</div>
+                            <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>bars</div>
                           </div>
                           {/* Receiving adds; a stocktake SETS. Bars only ever
                               had the first, so a count that came back short
@@ -458,13 +458,13 @@ export default function StockPage({
                                 <span style={{ fontSize: 16 }}>✂️</span>
                                 <div>
                                   <div style={{ fontWeight: 600, fontSize: 13 }}>{bar.label}</div>
-                                  <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>
+                                  <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                                     {bar.length_mm.toLocaleString()}mm
                                   </div>
                                 </div>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <span className="pill pill-blue" style={{ fontSize: 11 }}>
+                                <span className="pill pill-blue" style={{ fontSize: 12 }}>
                                   {bar.length_mm.toLocaleString()}mm
                                 </span>
                                 <ChevronRightIcon size={14} color="var(--warm-300)" />
@@ -527,11 +527,11 @@ export default function StockPage({
                           <div style={{ fontWeight: 700, fontSize: 15 }}>
                             {c.fabric_code ? `${c.fabric_code} · ` : ''}{c.name}{colourLabel}
                           </div>
-                          {pn && <div style={{ fontSize: 11, opacity: 0.65, marginTop: 2 }}>{pn}</div>}
+                          {pn && <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{pn}</div>}
                         </div>
                         <div style={{ textAlign: 'right' }}>
                           <div style={{ fontSize: 13, fontWeight: 700 }}>{totalM2.toFixed(1)}m²</div>
-                          <div style={{ fontSize: 10, opacity: 0.65 }}>
+                          <div style={{ fontSize: 12, opacity: 0.65 }}>
                             {fmt(totalLengthMm)}mm over {pieces.length} piece{pieces.length !== 1 ? 's' : ''}
                           </div>
                         </div>
@@ -588,7 +588,7 @@ export default function StockPage({
                                   <span style={{ fontSize: 16 }}>{isStrip ? '✂️' : '🧵'}</span>
                                   <div>
                                     <div style={{ fontWeight: 600, fontSize: 13 }}>{p.label}</div>
-                                    <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>
+                                    <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                                       {w > 0 ? `${fmt(w)}mm wide` : 'width not set'}
                                       {' · '}
                                       {((w / 1000) * (l / 1000)).toFixed(2)}m²
@@ -597,11 +597,11 @@ export default function StockPage({
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                   {w <= 0 && (
-                                    <span className="pill" style={{ fontSize: 10, background: 'var(--warm-200)', color: 'var(--danger)' }}>
+                                    <span className="pill" style={{ fontSize: 12, background: 'var(--warm-200)', color: 'var(--danger)' }}>
                                       no width
                                     </span>
                                   )}
-                                  <span className={`pill ${isStrip ? 'pill-blue' : ''}`} style={{ fontSize: 11 }}>
+                                  <span className={`pill ${isStrip ? 'pill-blue' : ''}`} style={{ fontSize: 12 }}>
                                     {fmt(w)} × {fmt(l)}mm
                                   </span>
                                   <ChevronRightIcon size={14} color="var(--warm-300)" />

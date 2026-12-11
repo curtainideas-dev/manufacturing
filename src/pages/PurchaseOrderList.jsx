@@ -1,5 +1,6 @@
 import { PlusIcon, ChevronRightIcon } from '../components/Icons'
 import { poDisplayNumber, poGrandTotal } from '../lib/poEngine'
+import { clickable } from '../lib/clickable'
 
 const STATUS_META = {
   draft:     { label: 'Draft',     pill: 'pill-orange' },
@@ -31,7 +32,7 @@ export default function PurchaseOrderList({ purchaseOrders, onOpen, onNew }) {
               const total = poGrandTotal(po.lines)
               const count = (po.lines || []).length
               return (
-                <div key={po.id} className="component-item" onClick={() => onOpen(po)}>
+                <div key={po.id} className="component-item" {...clickable(() => onOpen(po))}>
                   <div className="component-avatar">🧾</div>
                   <div className="component-info">
                     <div className="component-name">{po.supplier?.name || 'No supplier'}</div>
@@ -68,7 +69,7 @@ export default function PurchaseOrderList({ purchaseOrders, onOpen, onNew }) {
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>
                 Outstanding Orders
               </div>
               <div style={{ fontSize: 26, fontWeight: 700 }}>${fmtMoney(outstandingValue)}</div>
@@ -99,7 +100,7 @@ export default function PurchaseOrderList({ purchaseOrders, onOpen, onNew }) {
         )}
       </div>
 
-      <button className="fab" onClick={onNew}><PlusIcon size={26} /></button>
+      <button className="fab" onClick={onNew} aria-label="New purchase order" title="New purchase order"><PlusIcon size={26} /></button>
     </>
   )
 }

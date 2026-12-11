@@ -98,7 +98,7 @@ export default function ToOrder({ items = [], suppliers = [], purchaseOrders = [
                         </td>
                         <td>
                           <div style={{ fontSize: 13, fontWeight: 600 }}>{it.component.name}</div>
-                          {it.colour_variant?.name && <div style={{ fontSize: 11.5, color: 'var(--warm-300)' }}>{it.colour_variant.name}</div>}
+                          {it.colour_variant?.name && <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>{it.colour_variant.name}</div>}
                         </td>
                         <td style={{ textAlign: 'right', fontSize: 13, fontWeight: 700, color: it.onHand < 0 ? 'var(--danger)' : 'var(--warning)' }}>
                           {it.onHand}
@@ -119,7 +119,7 @@ export default function ToOrder({ items = [], suppliers = [], purchaseOrders = [
                               style={{ padding: '5px 8px', fontSize: 13, width: 70, textAlign: 'right' }}
                               value={qtyOf(it)} disabled={!g.supplier}
                               onChange={e => setQty(q => ({ ...q, [it.key]: e.target.value }))} />
-                            <span style={{ fontSize: 11.5, color: 'var(--warm-300)' }}>{it.orderUnit}</span>
+                            <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>{it.orderUnit}</span>
                           </div>
                         </td>
                       </tr>
