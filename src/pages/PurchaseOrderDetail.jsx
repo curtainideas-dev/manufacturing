@@ -84,7 +84,7 @@ export default function PurchaseOrderDetail({
         <button className="header-back" onClick={onBack}>
           <ChevronLeftIcon size={18} /> Orders
         </button>
-        <div className="header-title" style={{ fontSize: 15 }}>{supplier?.name || 'Purchase Order'}</div>
+        <div className="header-title" style={{ fontSize: '0.9375rem' }}>{supplier?.name || 'Purchase Order'}</div>
 <div className="header-actions" style={{ display: 'flex', gap: 6 }}>
           {[
             { label: 'PDF',   onClick: onExportPdf, primary: true },
@@ -92,14 +92,7 @@ export default function PurchaseOrderDetail({
             <button key={b.label}
               onClick={b.onClick}
               disabled={exporting || lines.length === 0}
-              style={{
-                padding: '6px 12px', fontSize: 13, fontWeight: 600,
-                background: b.primary ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.15)',
-                color: '#fff',
-                border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 6,
-                opacity: (exporting || lines.length === 0) ? 0.6 : 1,
-              }}>
+              className={`btn btn-sm btn-on-dark${b.primary ? ' solid' : ''}`}>
               ⬇ {b.label}
             </button>
           ))}
@@ -112,14 +105,14 @@ export default function PurchaseOrderDetail({
           {/* Order info */}
           <div className="card card-body" style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <div style={{ fontSize: 13, color: 'var(--warm-300)', fontWeight: 600 }}>{poDisplayNumber(po)}</div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)', fontWeight: 600 }}>{poDisplayNumber(po)}</div>
               <span className={`pill ${meta.pill}`}>{meta.label}</span>
             </div>
-            {supplier?.contact_name && <div style={{ fontSize: 13 }}>{supplier.contact_name}</div>}
-            {supplier?.email && <div style={{ fontSize: 13, color: 'var(--warm-300)' }}>{supplier.email}</div>}
-            {supplier?.phone && <div style={{ fontSize: 13, color: 'var(--warm-300)' }}>{supplier.phone}</div>}
+            {supplier?.contact_name && <div style={{ fontSize: '0.8125rem' }}>{supplier.contact_name}</div>}
+            {supplier?.email && <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)' }}>{supplier.email}</div>}
+            {supplier?.phone && <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)' }}>{supplier.phone}</div>}
             {po.notes && (
-              <div style={{ fontSize: 13, marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--warm-100)' }}>
+              <div style={{ fontSize: '0.8125rem', marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--warm-100)' }}>
                 {po.notes}
               </div>
             )}
@@ -143,7 +136,7 @@ export default function PurchaseOrderDetail({
                   <button key={o.key}
                     onClick={() => { if (!on) onSetFulfilment({ fulfilment: o.key }) }}
                     style={{
-                      flex: 1, padding: '8px 10px', fontSize: 13, fontWeight: 600,
+                      flex: 1, padding: '8px 10px', fontSize: '0.8125rem', fontWeight: 600,
                       cursor: on ? 'default' : 'pointer', borderRadius: 8,
                       border: `1px solid ${on ? 'var(--accent)' : 'var(--warm-200)'}`,
                       background: on ? 'var(--accent-bg)' : '#fff',
@@ -156,7 +149,7 @@ export default function PurchaseOrderDetail({
             </div>
 
             {isPickup ? (
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', lineHeight: 1.45 }}>
                 We collect from {supplier?.name || 'the supplier'}. The order prints
                 as a pickup, with no delivery address on it.
               </div>
@@ -164,7 +157,7 @@ export default function PurchaseOrderDetail({
               <>
                 <select className="field-input" value={shipTo?.id || ''}
                   onChange={e => onSetFulfilment({ delivery_address_id: e.target.value })}
-                  style={{ width: '100%', fontSize: 13 }}>
+                  style={{ width: '100%', fontSize: '0.8125rem' }}>
                   {addressList.map(a => (
                     <option key={a.id} value={a.id}>
                       {a.label}{a.is_default ? ' (default)' : ''}
@@ -174,14 +167,14 @@ export default function PurchaseOrderDetail({
                 {/* The address as it will print, so it is proof-read here
                     rather than on the PDF after it has gone. */}
                 <div style={{
-                  fontSize: 12, color: 'var(--warm-300)', marginTop: 6,
+                  fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 6,
                   lineHeight: 1.45, whiteSpace: 'pre-line',
                 }}>
                   {[shipTo?.address, shipTo?.note].filter(Boolean).join('\n')}
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', lineHeight: 1.45 }}>
                 Delivering to the address in Admin → Company Details. Add addresses
                 there to choose between them on an order.
               </div>
@@ -197,10 +190,10 @@ export default function PurchaseOrderDetail({
             border: '1px solid var(--warm-200)', borderRadius: 'var(--radius-sm)',
           }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>
+              <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>
                 {showPricing ? 'Showing prices and discounts' : 'Quantities only'}
               </div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.4 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.4 }}>
                 {showPricing
                   ? 'List price, discount and line totals appear here and on the PDF.'
                   : 'No money on the order or the PDF — part numbers and quantities only.'}
@@ -215,12 +208,12 @@ export default function PurchaseOrderDetail({
           <div className="section-title" style={{ padding: '0 0 8px' }}>
             Items ({lines.length})
             {!isDraft && outstanding > 0 && (
-              <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--warning)', marginLeft: 8 }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--warning)', marginLeft: 8 }}>
                 · {outstanding} outstanding
               </span>
             )}
             {!isDraft && allIn && (
-              <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--success)', marginLeft: 8 }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--success)', marginLeft: 8 }}>
                 · all received
               </span>
             )}
@@ -229,7 +222,7 @@ export default function PurchaseOrderDetail({
           <div className="card" style={{ marginBottom: 12 }}>
             {lines.length === 0 ? (
               <div className="empty-state" style={{ padding: '28px 20px' }}>
-                <div className="empty-icon" style={{ fontSize: 32 }}>📦</div>
+                <div className="empty-icon" style={{ fontSize: '2rem' }}>📦</div>
                 <div className="empty-desc" style={{ marginBottom: 16 }}>No items on this order yet.</div>
                 {isDraft && (
                   <button className="btn btn-secondary" onClick={onAddLines}>
@@ -254,7 +247,7 @@ export default function PurchaseOrderDetail({
                     display: 'grid', gridTemplateColumns: grid,
                     padding: '10px 16px', background: 'var(--warm-100)',
                     borderBottom: '1px solid var(--warm-200)',
-                    fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+                    fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
                     letterSpacing: '0.06em', color: 'var(--warm-300)', gap: 8,
                   }}>
                     <div>Part No.</div>
@@ -298,9 +291,9 @@ export default function PurchaseOrderDetail({
                       <div key={l.id} style={{
                         display: 'grid', gridTemplateColumns: grid,
                         padding: '10px 16px', borderBottom: '1px solid var(--warm-100)',
-                        fontSize: 14, alignItems: 'center', gap: 8,
+                        fontSize: '0.875rem', alignItems: 'center', gap: 8,
                       }}>
-                        <div style={{ minWidth: 0, fontSize: 12, color: 'var(--warm-300)', fontFamily: 'ui-monospace, monospace' }}>
+                        <div style={{ minWidth: 0, fontSize: '0.75rem', color: 'var(--warm-300)', fontFamily: 'ui-monospace, monospace' }}>
                           {displayPN(l.component, l.colour_variant) || '—'}
                         </div>
 
@@ -310,31 +303,31 @@ export default function PurchaseOrderDetail({
                             placeholder={descPlaceholder}
                             disabled={!isDraft}
                             onCommit={v => onUpdateLine(l.id, { description: v })}
-                            style={{ padding: '5px 7px', fontSize: 13, fontWeight: 600, width: '100%' }} />
+                            style={{ padding: '5px 7px', fontSize: '0.8125rem', fontWeight: 600, width: '100%' }} />
                           {/* What is really being ordered, when the wording no
                               longer says so. */}
                           {l.description?.trim() && l.description.trim() !== descPlaceholder && (
-                            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                               {descPlaceholder}
                             </div>
                           )}
                           {isFabric && widthChoices.length > 0 && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                              <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>Roll width</span>
+                              <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>Roll width</span>
                               <select className="field-input" disabled={!isDraft}
                                 value={rollWidth || ''}
                                 onChange={e => setWidth(e.target.value ? Number(e.target.value) : null)}
-                                style={{ width: 'auto', padding: '3px 6px', fontSize: 12 }}>
+                                style={{ width: 'auto', padding: '3px 6px', fontSize: '0.75rem' }}>
                                 {!rollWidth && <option value="">Not set — ordered by the roll</option>}
                                 {widthChoices.map(w => (
                                   <option key={w} value={w}>{w.toLocaleString()}mm</option>
                                 ))}
                               </select>
-                              {rollWidth && <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>qty in metres</span>}
+                              {rollWidth && <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>qty in metres</span>}
                             </div>
                           )}
                           {!isDraft && (
-                            <div style={{ fontSize: 12, marginTop: 2, color: out > 0 ? 'var(--warning)' : 'var(--success)', fontWeight: 600 }}>
+                            <div style={{ fontSize: '0.75rem', marginTop: 2, color: out > 0 ? 'var(--warning)' : 'var(--success)', fontWeight: 600 }}>
                               {out > 0
                                 ? `${received} of ${l.qty_ordered} received · ${out} outstanding`
                                 : `all ${l.qty_ordered} received`}
@@ -352,9 +345,9 @@ export default function PurchaseOrderDetail({
                             placeholder={colourPlaceholder || '—'}
                             disabled={!isDraft || !colourPlaceholder}
                             onCommit={v => onUpdateLine(l.id, { colour: v })}
-                            style={{ padding: '5px 7px', fontSize: 12.5, width: '100%' }} />
+                            style={{ padding: '5px 7px', fontSize: '0.7813rem', width: '100%' }} />
                           {l.colour?.trim() && l.colour.trim() !== colourPlaceholder && (
-                            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                               {colourPlaceholder}
                             </div>
                           )}
@@ -365,20 +358,20 @@ export default function PurchaseOrderDetail({
                           placeholder={unitPlaceholder}
                           disabled={!isDraft}
                           onCommit={v => onUpdateLine(l.id, { order_unit: v })}
-                          style={{ padding: '5px 7px', fontSize: 12.5, width: '100%' }} />
+                          style={{ padding: '5px 7px', fontSize: '0.7813rem', width: '100%' }} />
 
                         <input type="number" step={rollWidth ? '0.1' : '1'} min="0" value={l.qty_ordered} disabled={!isDraft}
                           onChange={e => onUpdateLine(l.id, { qty_ordered: e.target.value })}
                           className="field-input"
-                          style={{ textAlign: 'right', padding: '5px 6px', fontSize: 13 }} />
+                          style={{ textAlign: 'right', padding: '5px 6px', fontSize: '0.8125rem' }} />
 
                         {showPricing && (
-                          <div style={{ textAlign: 'right', fontSize: 12.5, color: 'var(--warm-300)' }}>
+                          <div style={{ textAlign: 'right', fontSize: '0.7813rem', color: 'var(--warm-300)' }}>
                             {b && b.discount > 0 ? `$${fmtMoney(b.list)}` : '—'}
                           </div>
                         )}
                         {showPricing && (
-                          <div style={{ textAlign: 'right', fontSize: 12.5, color: 'var(--warm-300)' }}>
+                          <div style={{ textAlign: 'right', fontSize: '0.7813rem', color: 'var(--warm-300)' }}>
                             {b && b.discount > 0 ? `${b.discount}%` : '—'}
                           </div>
                         )}
@@ -387,9 +380,9 @@ export default function PurchaseOrderDetail({
                             <input type="number" step="0.01" min="0" value={l.unit_cost} disabled={!isDraft}
                               onChange={e => onUpdateLine(l.id, { unit_cost: e.target.value })}
                               className="field-input"
-                              style={{ textAlign: 'right', padding: '5px 6px', fontSize: 13, width: '100%' }} />
+                              style={{ textAlign: 'right', padding: '5px 6px', fontSize: '0.8125rem', width: '100%' }} />
                             {b?.drifted && (
-                              <div style={{ fontSize: 12, color: 'var(--warning)', marginTop: 2, textAlign: 'right' }}>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--warning)', marginTop: 2, textAlign: 'right' }}>
                                 now ${fmtMoney(b.currentNet)}
                               </div>
                             )}
@@ -413,7 +406,7 @@ export default function PurchaseOrderDetail({
                     <div style={{
                       display: 'grid', gridTemplateColumns: grid,
                       padding: '12px 16px', background: 'var(--accent-bg)',
-                      fontSize: 14, fontWeight: 700, gap: 8,
+                      fontSize: '0.875rem', fontWeight: 700, gap: 8,
                     }}>
                       <div style={{ color: 'var(--accent-dark)', gridColumn: '1 / 9' }}>Estimated Total</div>
                       <div style={{ textAlign: 'right', color: 'var(--accent-dark)' }}>${fmtMoney(total)}</div>
@@ -476,7 +469,7 @@ export default function PurchaseOrderDetail({
             onClick={onDuplicate} disabled={exporting}>
             ⧉ Duplicate Order
           </button>
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.5 }}>
             Starts a new draft for {supplier?.name || 'this supplier'} with the same items and
             quantities, priced at today&apos;s rates.
           </div>

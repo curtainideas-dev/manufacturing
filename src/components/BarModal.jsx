@@ -53,10 +53,10 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
 
           <div style={{
             background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-            padding: '10px 14px', marginBottom: 20, fontSize: 14, fontWeight: 600
+            padding: '10px 14px', marginBottom: 20, fontSize: '0.875rem', fontWeight: 600
           }}>
             {component.name}{colourLabel}
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
               {component.supplier_pn
                 ? `${component.supplier_pn}${colourVariant ? `-${colourVariant.suffix}` : ''}`
                 : 'No part no.'}
@@ -71,7 +71,7 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
                 ? `e.g. ${form.roll_width_mm || '900'}w offcut`
                 : `e.g. ${form.length_mm || '3600'}`}
               autoFocus />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
               Write this on the physical {isFabric ? 'piece' : 'offcut'} so the {isFabric ? 'cutter' : 'assembler'} can find it
             </div>
           </div>
@@ -83,8 +83,8 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
                 value={form.roll_width_mm}
                 onChange={e => set('roll_width_mm', e.target.value)}
                 placeholder="e.g. 3000"
-                style={{ fontSize: 22, fontWeight: 700, textAlign: 'right' }} />
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+                style={{ fontSize: '1.375rem', fontWeight: 700, textAlign: 'right' }} />
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
                 Across the roll. A blind can't be railroaded, so nothing wider than this can
                 ever be cut from this piece however much length it has.
               </div>
@@ -99,7 +99,7 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
               placeholder={isFabric ? 'e.g. 12000' : 'e.g. 3600'}
               style={{ fontSize: isFabric ? 22 : 28, fontWeight: 700, textAlign: 'right' }} />
             {isFabric && (
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
                 Down the roll — how much is left on it.
               </div>
             )}
@@ -108,7 +108,7 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
           {isFabric && Number(form.roll_width_mm) > 0 && Number(form.length_mm) > 0 && (
             <div style={{
               padding: '8px 12px', background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-              fontSize: 12, color: 'var(--warm-300)',
+              fontSize: '0.75rem', color: 'var(--warm-300)',
             }}>
               <strong style={{ color: 'var(--ink)' }}>
                 {Number(form.roll_width_mm).toLocaleString()} × {Number(form.length_mm).toLocaleString()}mm

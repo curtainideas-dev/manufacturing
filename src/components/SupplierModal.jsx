@@ -75,7 +75,7 @@ export default function SupplierModal({ open, supplier, onClose, onSave, onDelet
             <label className="field-label">Supplier Discount (%)</label>
             <input className="field-input" type="number" step="0.1" min="0" max="100"
               value={form.discount} onChange={e => set('discount', e.target.value)} />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 5 }}>
               Applied as default discount to all components from this supplier. Each component can override this.
             </div>
           </div>

@@ -31,7 +31,7 @@ export default function PartsListModal({ open, parts, onClose, onPrint, printing
         </div>
 
         <div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 12 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 12 }}>
             Tick the parts that go in the bag and set quantities. The label splits across
             multiple stickers if the list is long.
           </div>
@@ -47,11 +47,11 @@ export default function PartsListModal({ open, parts, onClose, onPrint, printing
             }}>
               <input type="checkbox" checked={!!p.included} onChange={() => toggle(i)}
                 style={{ width: 18, height: 18, flexShrink: 0, accentColor: 'var(--accent)' }} />
-              <div style={{ flex: 1, fontSize: 14, opacity: p.included ? 1 : 0.45 }}>{p.name}</div>
+              <div style={{ flex: 1, fontSize: '0.875rem', opacity: p.included ? 1 : 0.45 }}>{p.name}</div>
               <input type="number" step="0.001" min="0" value={p.qty} disabled={!p.included}
                 onChange={e => setQty(i, e.target.value)}
                 className="field-input"
-                style={{ width: 72, textAlign: 'right', padding: '6px 8px', fontSize: 14, opacity: p.included ? 1 : 0.45 }} />
+                style={{ width: 72, textAlign: 'right', padding: '6px 8px', fontSize: '0.875rem', opacity: p.included ? 1 : 0.45 }} />
             </div>
           ))}
         </div>

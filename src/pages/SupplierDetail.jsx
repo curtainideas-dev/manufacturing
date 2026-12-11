@@ -9,10 +9,10 @@ export default function SupplierDetail({ supplier, components, onBack, onEdit, o
     if (!value) return null
     return (
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--warm-100)' }}>
-        <div style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
+        <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
         {href
-          ? <a href={href} target="_blank" rel="noreferrer" style={{ fontSize: 14, color: 'var(--blue)', fontWeight: 500 }}>{value}</a>
-          : <div style={{ fontSize: 14, fontWeight: 500 }}>{value}</div>
+          ? <a href={href} target="_blank" rel="noreferrer" style={{ fontSize: '0.875rem', color: 'var(--blue)', fontWeight: 500 }}>{value}</a>
+          : <div style={{ fontSize: '0.875rem', fontWeight: 500 }}>{value}</div>
         }
       </div>
     )
@@ -24,17 +24,17 @@ export default function SupplierDetail({ supplier, components, onBack, onEdit, o
         <button className="header-back" onClick={onBack}>
           <ChevronLeftIcon size={18} /> Suppliers
         </button>
-        <div className="header-title" style={{ fontSize: 16 }}>{supplier.name}</div>
+        <div className="header-title" style={{ fontSize: '1rem' }}>{supplier.name}</div>
         <div className="header-actions">
           <button
             onClick={onAddComponent}
-            style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 4 }}
+            style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 4 }}
           >
             <PlusIcon size={16} /> Component
           </button>
           <button
             onClick={onEdit}
-            style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
+            style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
           >
             Edit
           </button>
@@ -63,12 +63,12 @@ export default function SupplierDetail({ supplier, components, onBack, onEdit, o
             <InfoRow label="Email" value={supplier.email} href={supplier.email ? `mailto:${supplier.email}` : null} />
             <InfoRow label="Website" value={supplier.website} href={supplier.website} />
             {supplier.notes && (
-              <div style={{ paddingTop: 12, fontSize: 13, color: 'var(--warm-300)', lineHeight: 1.5 }}>
+              <div style={{ paddingTop: 12, fontSize: '0.8125rem', color: 'var(--warm-300)', lineHeight: 1.5 }}>
                 {supplier.notes}
               </div>
             )}
             {!supplier.contact_name && !supplier.phone && !supplier.email && !supplier.website && !supplier.notes && (
-              <div style={{ fontSize: 13, color: 'var(--warm-300)', textAlign: 'center', padding: '8px 0' }}>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)', textAlign: 'center', padding: '8px 0' }}>
                 No contact details added
               </div>
             )}
@@ -82,7 +82,7 @@ export default function SupplierDetail({ supplier, components, onBack, onEdit, o
           <div className="card">
             {supplierComponents.length === 0 ? (
               <div className="empty-state" style={{ padding: '28px 20px' }}>
-                <div className="empty-icon" style={{ fontSize: 32 }}>📦</div>
+                <div className="empty-icon" style={{ fontSize: '2rem' }}>📦</div>
                 <div className="empty-desc" style={{ marginBottom: 16 }}>No components linked to this supplier yet.</div>
                 <button className="btn btn-secondary" onClick={onAddComponent}>
                   <PlusIcon size={15} /> Add Component

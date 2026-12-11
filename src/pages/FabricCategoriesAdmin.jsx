@@ -60,12 +60,12 @@ export default function FabricCategoriesAdmin({
   return (
     <>
       <div className="header">
-        <div className="header-title" style={{ fontSize: 15 }}>Fabric Categories</div>
+        <div className="header-title" style={{ fontSize: '0.9375rem' }}>Fabric Categories</div>
       </div>
 
       <div className="scroll-area">
         <div style={{ padding: 16 }}>
-          <div style={{ fontSize: 12.5, color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
             A category is the tier the wholesaler sells a fabric under, and it carries their
             width &times; drop price list. That list is what a blind SELLS for; what it costs us
             comes from the fabric&apos;s own rate and the recipe, and the difference between the two
@@ -75,15 +75,15 @@ export default function FabricCategoriesAdmin({
 
           {/* ---- Upload ---- */}
           <div className="card" style={{ padding: 16, marginBottom: 16 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 4 }}>Load a price list</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 12, lineHeight: 1.5 }}>
+            <div style={{ fontSize: '0.8438rem', fontWeight: 700, marginBottom: 4 }}>Load a price list</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 12, lineHeight: 1.5 }}>
               Upload the supplier&apos;s workbook. Each tab named like <code>RollerBlindsCatA</code> is
               read as that category&apos;s grid — the row starting &ldquo;Drop&rdquo; gives the widths,
               the rows under it give the drops. Where a tier appears twice, the newer list wins,
               read from the year printed on the sheet rather than the tab name.
             </div>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, marginBottom: 12, cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.7813rem', marginBottom: 12, cursor: 'pointer' }}>
               <input type="checkbox" checked={includeSS} onChange={e => setIncludeSS(e.target.checked)} />
               <span>
                 Include sunscreen tiers (G&ndash;J)
@@ -98,7 +98,7 @@ export default function FabricCategoriesAdmin({
             </button>
 
             {error && (
-              <div style={{ marginTop: 12, fontSize: 12.5, color: 'var(--danger)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: 12, fontSize: '0.7813rem', color: 'var(--danger)', lineHeight: 1.5 }}>
                 {error}
               </div>
             )}
@@ -107,17 +107,17 @@ export default function FabricCategoriesAdmin({
           {/* ---- What the upload found, before anything is saved ---- */}
           {result && (
             <div className="card" style={{ padding: 16, marginBottom: 16, border: '1px solid var(--accent)' }}>
-              <div style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 2 }}>
+              <div style={{ fontSize: '0.8438rem', fontWeight: 700, marginBottom: 2 }}>
                 {result.fileName}
               </div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 12 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 12 }}>
                 {result.sheetCount} tabs read · {result.grids.length} grid{result.grids.length !== 1 ? 's' : ''} found
               </div>
 
               {result.grids.map(g => (
                 <div key={g.code} style={{
                   display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0',
-                  borderBottom: '1px solid var(--warm-100)', fontSize: 12.5,
+                  borderBottom: '1px solid var(--warm-100)', fontSize: '0.7813rem',
                 }}>
                   <strong style={{ width: 70 }}>{g.code}</strong>
                   <span style={{ flex: 1, color: 'var(--warm-300)' }}>
@@ -131,10 +131,10 @@ export default function FabricCategoriesAdmin({
 
               {result.skipped.length > 0 && (
                 <details style={{ marginTop: 10 }}>
-                  <summary style={{ fontSize: 12, color: 'var(--warm-300)', cursor: 'pointer' }}>
+                  <summary style={{ fontSize: '0.75rem', color: 'var(--warm-300)', cursor: 'pointer' }}>
                     {result.skipped.length} tab{result.skipped.length !== 1 ? 's' : ''} not loaded
                   </summary>
-                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.6 }}>
                     {result.skipped.map((s, i) => (
                       <div key={i}>{s.sheet} — {s.reason}</div>
                     ))}
@@ -157,24 +157,24 @@ export default function FabricCategoriesAdmin({
                   while sitting in different tiers. */}
               {result.suggestions.length > 0 && (
                 <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--warm-100)' }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
+                  <div style={{ fontSize: '0.8125rem', fontWeight: 700, marginBottom: 6 }}>
                     Fabric tags this list suggests
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 10, lineHeight: 1.5 }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 10, lineHeight: 1.5 }}>
                     Matched on name against the supplier&apos;s own range list. Check them —
                     a fabric in the wrong tier is a wrong sell price on every blind made from it.
                   </div>
                   {result.suggestions.map(sug => (
                     <div key={sug.component.id} style={{
                       display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0',
-                      borderBottom: '1px solid var(--warm-100)', fontSize: 12.5,
+                      borderBottom: '1px solid var(--warm-100)', fontSize: '0.7813rem',
                     }}>
                       <span style={{ flex: 1 }}>
                         {sug.component.fabric_code ? `${sug.component.fabric_code} · ` : ''}
                         {sug.component.name}
                       </span>
                       {sug.current && (
-                        <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>now {sug.current} →</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>now {sug.current} →</span>
                       )}
                       {sug.ambiguous ? (
                         <span style={{ color: 'var(--warning)', fontWeight: 600 }}>
@@ -197,7 +197,7 @@ export default function FabricCategoriesAdmin({
           )}
 
           {/* ---- The categories themselves ---- */}
-          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
             Categories · {priced} of {rows.length} priced
           </div>
 
@@ -217,12 +217,12 @@ export default function FabricCategoriesAdmin({
                       background: hasGrid ? 'var(--accent-bg)' : 'var(--warm-100)',
                       color: hasGrid ? 'var(--accent-dark)' : 'var(--warm-300)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontWeight: 700, fontSize: 13,
+                      fontWeight: 700, fontSize: '0.8125rem',
                     }}>{cat.code}</div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 600 }}>{cat.name || `Category ${cat.code}`}</div>
-                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>
+                      <div style={{ fontSize: '0.8438rem', fontWeight: 600 }}>{cat.name || `Category ${cat.code}`}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 1 }}>
                         {hasGrid
                           ? `${cat.widths.length} widths × ${cat.drops.length} drops`
                             + (cat.price_list_year ? ` · ${cat.price_list_year} list` : '')
@@ -232,20 +232,20 @@ export default function FabricCategoriesAdmin({
                     </div>
 
                     {hasGrid && (
-                      <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>{open ? 'Hide' : 'View'}</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>{open ? 'Hide' : 'View'}</span>
                     )}
                   </div>
 
                   {open && hasGrid && (
                     <div style={{ padding: '0 16px 14px', overflowX: 'auto' }}>
-                      <table style={{ borderCollapse: 'collapse', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                      <table style={{ borderCollapse: 'collapse', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' }}>
                         <thead>
                           <tr>
-                            <th style={{ padding: '6px 8px', textAlign: 'left', background: 'var(--accent-dark)', color: 'rgba(255,255,255,0.7)', fontSize: 12, whiteSpace: 'nowrap' }}>
+                            <th style={{ padding: '6px 8px', textAlign: 'left', background: 'var(--accent-dark)', color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
                               Drop \ Width
                             </th>
                             {cat.widths.map(w => (
-                              <th key={w} style={{ padding: '6px 8px', textAlign: 'right', background: 'var(--accent-dark)', color: '#fff', fontSize: 12, whiteSpace: 'nowrap' }}>{w}</th>
+                              <th key={w} style={{ padding: '6px 8px', textAlign: 'right', background: 'var(--accent-dark)', color: '#fff', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>{w}</th>
                             ))}
                           </tr>
                         </thead>
@@ -268,7 +268,7 @@ export default function FabricCategoriesAdmin({
                         </tbody>
                       </table>
                       {cat.price_list_label && (
-                        <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 8 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 8 }}>
                           From {cat.price_list_label}
                           {cat.priced_at ? ` · loaded ${new Date(cat.priced_at).toLocaleDateString('en-AU')}` : ''}
                         </div>

@@ -35,14 +35,14 @@ const typeMeta = c =>
   TYPE_SECTIONS.find(s => s.match(c)) || TYPE_SECTIONS[3]
 
 const AVATAR_BG = {
-  labour: 'var(--blue-bg)', bar: '#FFF7ED', fabric: '#FDF2F8', pack: 'var(--accent-bg)',
+  labour: 'var(--blue-bg)', bar: 'var(--warning-bg)', fabric: '#FDF2F8', pack: 'var(--accent-bg)',
 }
 
 function ComponentRow({ c, supplierName, usedIn, showKind, onEdit }) {
   const meta = typeMeta(c)
   return (
     <div className="component-item" {...clickable(() => onEdit(c))}>
-      <div className="component-avatar" style={{ background: AVATAR_BG[meta.id], fontSize: 18 }}>
+      <div className="component-avatar" style={{ background: AVATAR_BG[meta.id], fontSize: '1.125rem' }}>
         {meta.emoji}
       </div>
       <div className="component-info">
@@ -51,7 +51,7 @@ function ComponentRow({ c, supplierName, usedIn, showKind, onEdit }) {
           {/* Only outside a kind section, where the heading already says it. */}
           {showKind && c.kind && (
             <span style={{
-              fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+              fontSize: '0.75rem', fontWeight: 700, marginLeft: 6, padding: '1px 6px',
               borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)',
             }}>{c.kind}</span>
           )}
@@ -66,7 +66,7 @@ function ComponentRow({ c, supplierName, usedIn, showKind, onEdit }) {
             ? ` · ${c.fabric_code || '?'} · ${(c.roll_widths || []).join(' / ') || '?'}mm rolls`
             : ''}
         </div>
-        <div style={{ fontSize: 12, marginTop: 3, color: usedIn > 0 ? 'var(--accent)' : 'var(--warm-300)' }}>
+        <div style={{ fontSize: '0.75rem', marginTop: 3, color: usedIn > 0 ? 'var(--accent)' : 'var(--warm-300)' }}>
           {usedIn > 0
             ? `Used in ${usedIn} product${usedIn !== 1 ? 's' : ''}`
             : 'Not used in any product'}
@@ -158,28 +158,17 @@ export default function ComponentLibrary({ components, suppliers, componentUsage
       <div className="header">
         <div className="header-title">Components</div>
         <div className="header-actions">
-          <button
+          <button className="btn btn-primary btn-sm" onClick={onAdd}>
+            <PlusIcon size={15} /> New component
+          </button>
+          <button className="btn btn-sm btn-on-dark"
             onClick={() => setShowLabels(true)}
-            title="Print stock labels — 62 x 40mm, with a QR code that reorders the part when scanned"
-            style={{
-              padding: '6px 12px', fontSize: 13, fontWeight: 600,
-              background: 'rgba(255,255,255,0.15)', color: '#fff',
-              border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 8, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
+            title="Print stock labels — 62 x 40mm, with a QR code that reorders the part when scanned">
             🏷 Print Labels
           </button>
-          <button
+          <button className="btn btn-sm btn-on-dark"
             onClick={() => exportComponentsCSV(components, suppliers, stockMap)}
-            title="Export CSV — one row per colour, for a P-touch Editor database"
-            style={{
-              padding: '6px 12px', fontSize: 13, fontWeight: 600,
-              background: 'rgba(255,255,255,0.15)', color: '#fff',
-              border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 8, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
+            title="Export CSV — one row per colour, for a P-touch Editor database">
             ⬇ Export CSV
           </button>
         </div>
@@ -213,14 +202,14 @@ export default function ComponentLibrary({ components, suppliers, componentUsage
 
         <div style={{ padding: '0 16px 12px' }}>
           <input className="field-input" placeholder="Search name, kind, supplier or part no..."
-            value={search} onChange={e => setSearch(e.target.value)} style={{ fontSize: 14 }} />
+            value={search} onChange={e => setSearch(e.target.value)} style={{ fontSize: '0.875rem' }} />
 
           <div style={{ display: 'flex', background: 'var(--warm-100)', borderRadius: 9, padding: 3, marginTop: 10 }}>
             {MODES.map(m => (
               <button key={m.id} type="button" onClick={() => setGroupBy(m.id)}
                 style={{
                   flex: 1, border: 'none', padding: 8, borderRadius: 7, cursor: 'pointer',
-                  fontSize: 13, fontWeight: 600,
+                  fontSize: '0.8125rem', fontWeight: 600,
                   background: groupBy === m.id ? '#fff' : 'transparent',
                   color: groupBy === m.id ? 'var(--accent-dark)' : 'var(--warm-300)',
                 }}>
@@ -259,7 +248,7 @@ export default function ComponentLibrary({ components, suppliers, componentUsage
                 {!anyKinds && (
                   <div style={{
                     background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-                    padding: '11px 13px', marginTop: 14, fontSize: 12.5, color: 'var(--warm-300)',
+                    padding: '11px 13px', marginTop: 14, fontSize: '0.7813rem', color: 'var(--warm-300)',
                   }}>
                     No component has a <strong>Kind</strong> yet. Open one and name what it is —
                     Tube, Winder, Base Rail — and it will group here, and can be offered as an
@@ -286,7 +275,6 @@ export default function ComponentLibrary({ components, suppliers, componentUsage
         )}
       </div>
 
-      <button className="fab" onClick={onAdd} aria-label="Add component" title="Add component"><PlusIcon size={26} /></button>
     </>
   )
 }

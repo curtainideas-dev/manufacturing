@@ -92,7 +92,7 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
         <div className="modal-header">
           <div>
             <div className="modal-title">Record Offcuts</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {job?.customer_name || 'Job'} · what came back off the saw
             </div>
           </div>
@@ -102,14 +102,14 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
         </div>
 
         <div style={{ maxHeight: '65vh', overflowY: 'auto' }}>
-          <div style={{ padding: '12px 20px', fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.5, borderBottom: '1px solid var(--warm-100)' }}>
+          <div style={{ padding: '12px 20px', fontSize: '0.75rem', color: 'var(--warm-300)', lineHeight: 1.5, borderBottom: '1px solid var(--warm-100)' }}>
             Sizes below are what the cutting plan expected, for the bars and the fabric. Correct
             anything that came out different, untick what went in the bin, and add any piece the
             plan didn&apos;t predict. These are the sizes the next job will be planned against.
           </div>
 
           {pending.length === 0 && (
-            <div style={{ padding: '28px 20px', textAlign: 'center', fontSize: 13, color: 'var(--warm-300)' }}>
+            <div style={{ padding: '28px 20px', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--warm-300)' }}>
               Nothing waiting to be recorded.
             </div>
           )}
@@ -117,10 +117,10 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
           {pending.map((g, gi) => (
             <div key={g.movement_id} style={{ borderBottom: '1px solid var(--warm-100)' }}>
               <div style={{ padding: '10px 20px', background: 'var(--warm-100)' }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>
+                <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--ink)' }}>
                   {g.component?.name || 'Component'}
                   {g.colour_variant?.name && (
-                    <span style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400, marginLeft: 6 }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 400, marginLeft: 6 }}>
                       · {g.colour_variant.name}
                     </span>
                   )}
@@ -140,27 +140,27 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
                     </button>
 
                     <input className="field-input" placeholder="Label"
-                      style={{ flex: 2, fontSize: 13, opacity: r.keep ? 1 : 0.5 }}
+                      style={{ flex: 2, fontSize: '0.8125rem', opacity: r.keep ? 1 : 0.5 }}
                       value={r.label}
                       onChange={e => setRow(gi, ri, { label: e.target.value })} />
 
                     {r.roll_width_mm != null && (
                       <div style={{ position: 'relative', flex: 1, minWidth: 92 }}>
                         <input className="field-input" type="number" min="0" step="1" aria-label="Width"
-                          style={{ fontSize: 13, paddingRight: 44, textAlign: 'right', opacity: r.keep ? 1 : 0.5 }}
+                          style={{ fontSize: '0.8125rem', paddingRight: 44, textAlign: 'right', opacity: r.keep ? 1 : 0.5 }}
                           value={r.roll_width_mm}
                           onFocus={e => e.target.select()}
                           onChange={e => setRow(gi, ri, { roll_width_mm: Number(e.target.value) })} />
-                        <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: 'var(--warm-300)', pointerEvents: 'none' }}>wide</span>
+                        <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: 'var(--warm-300)', pointerEvents: 'none' }}>wide</span>
                       </div>
                     )}
                     <div style={{ position: 'relative', flex: 1, minWidth: 92 }}>
                       <input className="field-input" type="number" min="0" step="1" aria-label="Length"
-                        style={{ fontSize: 13, paddingRight: 34, textAlign: 'right', opacity: r.keep ? 1 : 0.5 }}
+                        style={{ fontSize: '0.8125rem', paddingRight: 34, textAlign: 'right', opacity: r.keep ? 1 : 0.5 }}
                         value={r.length_mm}
                         onFocus={e => e.target.select()}
                         onChange={e => setRow(gi, ri, { length_mm: Number(e.target.value) })} />
-                      <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
+                      <span style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
                     </div>
 
                     {r.added ? (
@@ -169,13 +169,13 @@ export default function RecordOffcutsModal({ open, job, pending = [], onClose, o
                         color: 'var(--warm-300)', padding: 2, flexShrink: 0,
                       }}><XIcon size={16} /></button>
                     ) : (
-                      <span style={{ fontSize: 12, color: 'var(--warm-300)', width: 20, flexShrink: 0 }} />
+                      <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', width: 20, flexShrink: 0 }} />
                     )}
                   </div>
                 ))}
 
                 <button onClick={() => addRow(gi)} style={{
-                  fontSize: 12, fontWeight: 600, padding: '5px 12px', borderRadius: 6,
+                  fontSize: '0.75rem', fontWeight: 600, padding: '5px 12px', borderRadius: 6,
                   border: '1px dashed var(--warm-200)', background: 'none',
                   color: 'var(--warm-300)', cursor: 'pointer',
                 }}>

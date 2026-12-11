@@ -59,13 +59,9 @@ export default function OptionsAdmin({
   return (
     <>
       <div className="header">
-        <div className="header-title" style={{ fontSize: 15 }}>Options</div>
+        <div className="header-title" style={{ fontSize: '0.9375rem' }}>Options</div>
         <div className="header-actions">
-          <button onClick={openNew} style={{
-            padding: '6px 12px', fontSize: 13, fontWeight: 600,
-            background: 'rgba(255,255,255,0.15)', color: '#fff',
-            border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, cursor: 'pointer',
-          }}>+ New</button>
+          <button className="btn btn-primary btn-sm" onClick={openNew}>+ New option</button>
         </div>
       </div>
 
@@ -77,7 +73,7 @@ export default function OptionsAdmin({
               <button key={t.val} onClick={() => setType(t.val)}
                 style={{
                   flex: 1, border: 'none', padding: 9, borderRadius: 7, cursor: 'pointer',
-                  fontSize: 13.5, fontWeight: 600,
+                  fontSize: '0.8438rem', fontWeight: 600,
                   background: type === t.val ? '#fff' : 'transparent',
                   color: type === t.val ? 'var(--accent-dark)' : 'var(--warm-300)',
                   boxShadow: type === t.val ? 'var(--shadow-sm)' : 'none',
@@ -87,7 +83,7 @@ export default function OptionsAdmin({
             ))}
           </div>
 
-          <div style={{ fontSize: 12.5, color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
             These are the questions asked when a {type === 'track' ? 'track' : 'blind'} window is added.
             Which parts each answer supplies is set on the product's recipe.
           </div>
@@ -95,8 +91,8 @@ export default function OptionsAdmin({
           {options.length === 0 ? (
             <div className="card">
               <div className="empty-state" style={{ padding: '32px 20px' }}>
-                <div className="empty-icon" style={{ fontSize: 32 }}>🎛️</div>
-                <div className="empty-title" style={{ fontSize: 17 }}>No options yet</div>
+                <div className="empty-icon" style={{ fontSize: '2rem' }}>🎛️</div>
+                <div className="empty-title" style={{ fontSize: '1.0625rem' }}>No options yet</div>
                 <div className="empty-desc">
                   Add the questions that decide what goes into a {type === 'track' ? 'track' : 'blind'}
                 </div>
@@ -115,20 +111,20 @@ export default function OptionsAdmin({
                   display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer',
                 }} onClick={() => openEdit(o)}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <div style={{ fontSize: '0.875rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       {o.name}
                       {o.required
-                        ? <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>
-                        : <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>optional</span>}
+                        ? <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>
+                        : <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>optional</span>}
                       {o.spec_only &&
-                        <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec only</span>}
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec only</span>}
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                       <code>{o.code}</code>
                       {parent && ` · asked when ${parent.name} is ${(parent.choices || []).find(c => c.value === o.depends_on_value)?.label || o.depends_on_value}`}
                     </div>
                     {parent && Object.keys(forced).length > 0 && (
-                      <div style={{ fontSize: 12, color: 'var(--accent-dark)', marginTop: 3 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--accent-dark)', marginTop: 3 }}>
                         otherwise: {Object.entries(forced).map(([pv, mv]) => {
                           const pl = (parent.choices || []).find(c => c.value === pv)?.label || pv
                           const ml = (o.choices || []).find(c => c.value === mv)?.label || mv
@@ -142,7 +138,7 @@ export default function OptionsAdmin({
 
                 {/* Answers */}
                 <div style={{ padding: '10px 14px 12px' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 7 }}>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 7 }}>
                     Answers ({(o.choices || []).length})
                   </div>
                   {(o.choices || []).map(c => (
@@ -151,10 +147,10 @@ export default function OptionsAdmin({
                       borderBottom: '1px solid var(--warm-100)',
                     }}>
                       <div style={{ flex: 1 }}>
-                        <span style={{ fontSize: 13, fontWeight: 600 }}>{c.label}</span>
-                        <span style={{ fontSize: 12, color: 'var(--warm-300)', marginLeft: 6 }}><code>{c.value}</code></span>
+                        <span style={{ fontSize: '0.8125rem', fontWeight: 600 }}>{c.label}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginLeft: 6 }}><code>{c.value}</code></span>
                         {c.selectable === false && (
-                          <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
                             auto only
                           </span>
                         )}
@@ -166,7 +162,7 @@ export default function OptionsAdmin({
                           : 'Hide the button — reachable only when another answer decides it'}
                         style={{
                           background: 'none', border: '1px solid var(--warm-200)', borderRadius: 5,
-                          cursor: 'pointer', fontSize: 12, color: 'var(--warm-300)', padding: '2px 7px',
+                          cursor: 'pointer', fontSize: '0.75rem', color: 'var(--warm-300)', padding: '2px 7px',
                         }}>
                         {c.selectable === false ? 'Offer as button' : 'Hide button'}
                       </button>
@@ -183,7 +179,7 @@ export default function OptionsAdmin({
                   ))}
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 9 }}>
-                    <input className="field-input" style={{ flex: 1, fontSize: 13, padding: '7px 10px' }}
+                    <input className="field-input" style={{ flex: 1, fontSize: '0.8125rem', padding: '7px 10px' }}
                       placeholder="Add an answer…"
                       value={newChoice[o.id] || ''}
                       onChange={e => setNewChoice(p => ({ ...p, [o.id]: e.target.value }))}

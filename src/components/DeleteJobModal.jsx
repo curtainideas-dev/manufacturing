@@ -32,7 +32,7 @@ export default function DeleteJobModal({ open, job, plan, onClose, onConfirm, de
         <div className="modal-header">
           <div>
             <div className="modal-title">Delete this job?</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {job.customer_name || 'Untitled job'}
               {job.job_number ? ` · #${job.job_number}` : ''}
             </div>
@@ -44,7 +44,7 @@ export default function DeleteJobModal({ open, job, plan, onClose, onConfirm, de
 
         <div className="modal-body">
           {nothingDeducted ? (
-            <div style={{ fontSize: 13, color: 'var(--warm-300)', lineHeight: 1.5, marginBottom: 12 }}>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)', lineHeight: 1.5, marginBottom: 12 }}>
               No stock was deducted for this job, so there is nothing to put back.
             </div>
           ) : (
@@ -55,7 +55,7 @@ export default function DeleteJobModal({ open, job, plan, onClose, onConfirm, de
           <div style={{
             background: 'var(--danger-bg)', borderLeft: '3px solid var(--danger)',
             borderRadius: 'var(--radius-sm)', padding: '10px 12px',
-            fontSize: 12, color: 'var(--danger)', lineHeight: 1.45,
+            fontSize: '0.75rem', color: 'var(--danger)', lineHeight: 1.45,
           }}>
             The job and its {windowCount} window{windowCount !== 1 ? 's' : ''} will be deleted.
             A copy is kept in Admin → Deleted Items.

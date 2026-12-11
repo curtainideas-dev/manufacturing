@@ -99,7 +99,7 @@ export default function SwapComponentModal({
         <div className="modal-header">
           <div>
             <div className="modal-title">Swap component</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {scope === 'job' ? 'Every window in this job' : 'This window only'}
             </div>
           </div>
@@ -115,11 +115,11 @@ export default function SwapComponentModal({
             background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
             padding: '10px 13px', marginBottom: 14,
           }}>
-            <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--warm-300)', marginBottom: 3 }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--warm-300)', marginBottom: 3 }}>
               Recipe calls for
             </div>
-            <div style={{ fontSize: 14, fontWeight: 600 }}>{meta.emoji} {original?.name || '—'}</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{meta.emoji} {original?.name || '—'}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {original?.unit}
               {original?.supplier_pn ? ` · ${original.supplier_pn}` : ''}
               {' · $'}{Number(original?.unit_cost || 0).toFixed(2)}
@@ -133,7 +133,7 @@ export default function SwapComponentModal({
 
           <label style={{
             display: 'flex', alignItems: 'center', gap: 7, marginBottom: 12,
-            fontSize: 12.5, color: 'var(--warm-300)', cursor: 'pointer',
+            fontSize: '0.7813rem', color: 'var(--warm-300)', cursor: 'pointer',
           }}>
             <input type="checkbox" checked={allTypes} onChange={e => setAllTypes(e.target.checked)} />
             Look outside {meta.title.toLowerCase()} — show every component
@@ -145,7 +145,7 @@ export default function SwapComponentModal({
             maxHeight: 260, overflowY: 'auto', marginBottom: 14,
           }}>
             {choices.length === 0 ? (
-              <div style={{ padding: '18px 14px', fontSize: 12.5, color: 'var(--warm-300)', textAlign: 'center' }}>
+              <div style={{ padding: '18px 14px', fontSize: '0.7813rem', color: 'var(--warm-300)', textAlign: 'center' }}>
                 {exclude.size > 0
                   ? 'Nothing to swap to. Components already on this BOM are not offered — two lines of the same part would merge.'
                   : 'No components match.'}
@@ -164,23 +164,23 @@ export default function SwapComponentModal({
                   }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
+                      <div style={{ fontSize: '0.8438rem', fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
                         {(TYPE_META[c.order_type || 'pack'] || TYPE_META.pack).emoji} {c.name}
                         {c.id === original?.id && (
-                          <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
                             as specified
                           </span>
                         )}
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                         {c.unit}
                         {c.supplier_pn ? ` · ${c.supplier_pn}` : ''}
                         {(c.colour_variants || []).length > 0 ? ` · ${c.colour_variants.length} colours` : ''}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 600 }}>${Number(c.unit_cost || 0).toFixed(2)}</div>
-                      {stock && <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>${Number(c.unit_cost || 0).toFixed(2)}</div>
+                      {stock && <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </div>
                   </div>
                 </button>
@@ -201,13 +201,13 @@ export default function SwapComponentModal({
                       onClick={() => setColour(on ? null : v)}
                       style={{
                         flex: '1 1 30%', minWidth: 90, padding: '8px', borderRadius: 8,
-                        cursor: 'pointer', fontSize: 12.5, fontWeight: 600,
+                        cursor: 'pointer', fontSize: '0.7813rem', fontWeight: 600,
                         border: `1.5px solid ${on ? 'var(--accent)' : 'var(--warm-200)'}`,
                         background: on ? 'var(--accent-bg)' : '#fff',
                         color: on ? 'var(--accent-dark)' : 'var(--ink)',
                       }}>
                       {v.name}
-                      {stock && <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      {stock && <div style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </button>
                   )
                 })}
@@ -222,14 +222,14 @@ export default function SwapComponentModal({
               padding: '11px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
                   Unit cost
                 </div>
-                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 1 }}>
+                <div style={{ fontSize: '0.75rem', opacity: 0.7, marginTop: 1 }}>
                   was ${Number(original?.unit_cost || 0).toFixed(2)} per {original?.unit}
                 </div>
               </div>
-              <div style={{ fontSize: 20, fontWeight: 700 }}>${Number(picked.unit_cost || 0).toFixed(2)}</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>${Number(picked.unit_cost || 0).toFixed(2)}</div>
             </div>
           )}
 
@@ -237,7 +237,7 @@ export default function SwapComponentModal({
             <div style={{
               background: 'var(--warning-bg)', borderLeft: '3px solid var(--warning)',
               borderRadius: 'var(--radius-sm)', padding: '9px 12px', marginTop: 12,
-              fontSize: 12, color: 'var(--warning)', fontWeight: 600,
+              fontSize: '0.75rem', color: 'var(--warning)', fontWeight: 600,
             }}>
               Different unit — the recipe's formula counts {original.unit}, this part is
               priced per {picked.unit}. The quantity won't change, so check the line before confirming.

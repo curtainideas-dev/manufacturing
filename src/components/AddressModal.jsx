@@ -43,7 +43,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
             <input className="field-input" value={form.label} autoFocus
               onChange={e => set('label', e.target.value)}
               placeholder="e.g. Workshop, Warehouse" />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 5 }}>
               What this place is called when you pick it on an order. Not printed.
             </div>
           </div>
@@ -54,7 +54,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
               onChange={e => set('address', e.target.value)}
               placeholder={'123 Example Street\nSuburb VIC 3000'}
               style={{ resize: 'vertical', fontFamily: 'inherit' }} />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 5 }}>
               Printed on the order exactly as typed, line breaks kept.
             </div>
           </div>
@@ -64,7 +64,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
             <input className="field-input" value={form.note || ''}
               onChange={e => set('note', e.target.value)}
               placeholder="e.g. Deliveries 7am-3pm, rear roller door" />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 5 }}>
               Printed under this address. Standing instructions for this place only.
             </div>
           </div>
@@ -77,8 +77,8 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
               onChange={e => set('is_default', e.target.checked)}
               style={{ marginTop: 2, flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: 13.5, fontWeight: 600 }}>Use this by default</div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.8438rem', fontWeight: 600 }}>Use this by default</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
                 New orders deliver here unless another address is picked. Only one
                 address can be the default — setting this one clears the other.
               </div>
@@ -91,7 +91,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
               <button className="btn btn-danger btn-block" onClick={() => onDelete(address.id)}>
                 <TrashIcon size={15} /> Delete Address
               </button>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.45 }}>
                 Orders already sent to this address go back to the default one.
               </div>
             </>

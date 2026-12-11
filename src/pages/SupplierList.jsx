@@ -6,6 +6,11 @@ export default function SupplierList({ suppliers, components, onOpen, onNew }) {
     <>
       <div className="header">
         <div className="header-title">Suppliers</div>
+        <div className="header-actions">
+          <button className="btn btn-primary btn-sm" onClick={onNew}>
+            <PlusIcon size={15} /> New supplier
+          </button>
+        </div>
       </div>
 
       <div className="scroll-area">
@@ -42,11 +47,11 @@ export default function SupplierList({ suppliers, components, onOpen, onNew }) {
                   </div>
                   <div className="component-right">
                     {Number(s.discount) > 0 && (
-                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--success)' }}>
+                      <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--success)' }}>
                         −{s.discount}%
                       </div>
                     )}
-                    <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                       {s.email || s.phone || ''}
                     </div>
                   </div>
@@ -58,7 +63,6 @@ export default function SupplierList({ suppliers, components, onOpen, onNew }) {
         </div>
       </div>
 
-      <button className="fab" onClick={onNew} aria-label="Add supplier" title="Add supplier"><PlusIcon size={26} /></button>
     </>
   )
 }

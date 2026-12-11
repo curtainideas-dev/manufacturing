@@ -30,8 +30,8 @@ function Tick({ on, title, body, onChange }) {
       <input type="checkbox" checked={!!on}
         onChange={e => onChange(e.target.checked)} style={{ marginTop: 2 }} />
       <span>
-        <span style={{ fontSize: 12.5, fontWeight: 600 }}>{title}</span>
-        <span style={{ display: 'block', fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+        <span style={{ fontSize: '0.7813rem', fontWeight: 600 }}>{title}</span>
+        <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
           {body}
         </span>
       </span>
@@ -80,12 +80,12 @@ export default function ComponentKindsAdmin({
   return (
     <>
       <div className="header">
-        <div className="header-title" style={{ fontSize: 15 }}>Component Kinds</div>
+        <div className="header-title" style={{ fontSize: '0.9375rem' }}>Component Kinds</div>
       </div>
 
       <div className="scroll-area">
         <div style={{ padding: 16 }}>
-          <div style={{ fontSize: 12.5, color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
             What a part <strong>is</strong> — Tube, Winder, Base Rail — as opposed to how it is
             bought, which stays on the component itself. Naming a kind does nothing on its own:
             it groups the component library, and it lets a recipe line offer the parts of that
@@ -109,7 +109,7 @@ export default function ComponentKindsAdmin({
               </button>
             </div>
             {duplicate && (
-              <div style={{ fontSize: 12, color: 'var(--warning)', marginTop: 6, fontWeight: 600 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warning)', marginTop: 6, fontWeight: 600 }}>
                 “{newName.trim()}” already exists.
               </div>
             )}
@@ -134,7 +134,7 @@ export default function ComponentKindsAdmin({
                     padding: '12px 14px', borderBottom: '1px solid var(--warm-100)',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 16 }}>🔀</span>
+                      <span style={{ fontSize: '1rem' }}>🔀</span>
                       <input className="field-input" style={{ flex: 1, fontWeight: 600 }}
                         value={drafts[kind.id] ?? kind.name}
                         onChange={e => setDrafts(d => ({ ...d, [kind.id]: e.target.value }))}
@@ -182,11 +182,11 @@ export default function ComponentKindsAdmin({
                       body={`Puts the ${kind.name} and its colour on the box, where it is checked against the order before anything is unwrapped. Keep this to one or two kinds — a 62 × 40mm label only holds so much.`} />
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                         Usually bought as
                       </span>
                       <select className="field-input"
-                        style={{ width: 'auto', flex: '0 1 190px', fontSize: 12.5, padding: '6px 8px' }}
+                        style={{ width: 'auto', flex: '0 1 190px', fontSize: '0.7813rem', padding: '6px 8px' }}
                         value={kind.default_order_type || ''}
                         onChange={e => onSave({ ...kind, default_order_type: e.target.value || null })}>
                         {ORDER_TYPES.map(t => (
@@ -194,7 +194,7 @@ export default function ComponentKindsAdmin({
                         ))}
                       </select>
                       <span style={{
-                        fontSize: 12, fontWeight: 600, marginLeft: 'auto',
+                        fontSize: '0.75rem', fontWeight: 600, marginLeft: 'auto',
                         color: used > 0 ? 'var(--accent)' : 'var(--warm-300)',
                       }}>
                         {used > 0 ? `${used} component${used !== 1 ? 's' : ''}` : 'unused'}
@@ -206,7 +206,7 @@ export default function ComponentKindsAdmin({
             </div>
           )}
 
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 12, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 12, lineHeight: 1.5 }}>
             Renaming a kind carries every component using it across, so nothing is orphaned.
             A kind still in use can’t be deleted — clear it off those components first.
             A kind that is asked about is asked on every product that uses one — there is no

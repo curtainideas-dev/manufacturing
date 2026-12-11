@@ -40,7 +40,7 @@ export function ConfirmProvider({ children }) {
       {children}
       {ask && (
         <ModalOverlay onClose={() => answer(false)}>
-          <div className="modal" style={{ maxWidth: 420 }}>
+          <div className="modal modal-sm">
             <div className="modal-header">
               <div className="modal-title">{ask.title}</div>
             </div>

@@ -1,17 +1,21 @@
 import { useState } from 'react'
-import { PlusIcon, ChevronRightIcon } from '../components/Icons'
+import { PlusIcon } from '../components/Icons'
 import NewJobModal from '../components/NewJobModal'
-import { STAGES, stageOf } from '../lib/jobStages'
+import { STAGES } from '../lib/jobStages'
 import { clickable } from '../lib/clickable'
 
 const formatDate = d => d ? new Date(d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : ''
 
-// What kind of work is in a job. Deliberately quieter than the stage pill on
-// the right — the stage is what you act on, this is what you're looking at.
+// What kind of work is in a job. Deliberately quieter than the stage — the
+// stage is what you act on, this is what you're looking at.
 const TYPE_META = {
-  track: { label: 'Tracks', bg: 'var(--accent-bg)',  fg: 'var(--accent-dark)' },
-  blind: { label: 'Blinds', bg: 'var(--blue-bg)',    fg: 'var(--blue)' },
+  track: { label: 'Tracks', cls: 'tag-green' },
+  blind: { label: 'Blinds', cls: 'tag-blue' },
 }
+
+// Stages where a job is waiting on someone in the workshop. They step forward
+// in the counts at the top when anything is in them.
+const NEEDS_SOMEONE = new Set(['to_check', 'ready'])
 
 /** A job's type: what it was created as, else what its windows are. */
 function jobType(job, products) {
@@ -28,48 +32,40 @@ const PICKED_UP_SHOWN = 5
 const money = n => `$${Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 /**
- * Sell price and margin, once a sell price is in. Margin is against the
- * frozen cost, else today's — the same figure the job's own page shows.
+ * Margin, once a sell price is in. Against the frozen cost, else today's — the
+ * same figure the job's own page shows.
  */
-function SellMargin({ job, cost }) {
+function marginOf(job, cost) {
   if (job.sell_price == null || job.sell_price === '') return null
   const sell = Number(job.sell_price)
-  const margin = sell > 0 && cost != null && cost > 0 ? ((sell - cost) / sell) * 100 : null
-  const tone = margin == null ? 'var(--warm-300)' : margin < 0 ? 'var(--danger)' : 'var(--accent-dark)'
-  return (
-    <div style={{ textAlign: 'right', flexShrink: 0, minWidth: 96 }}
-      title={cost != null && cost > 0 ? `Cost ${money(cost)}` : 'No cost yet'}>
-      <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ink)' }}>{money(sell)}</div>
-      <div style={{ fontSize: 12, fontWeight: 600, color: tone }}>
-        {margin == null ? 'No cost yet' : `${margin < 0 ? '−' : ''}${Math.abs(margin).toFixed(1)}% margin`}
-      </div>
-    </div>
-  )
+  return sell > 0 && cost != null && cost > 0 ? ((sell - cost) / sell) * 100 : null
 }
 
 function JobRow({ job, products, cost, onOpen }) {
-  const stage = stageOf(job.status)
-  const type  = TYPE_META[jobType(job, products)]
-  const count = (job.mfg_windows || job.windows || []).length
+  const type   = TYPE_META[jobType(job, products)]
+  const count  = (job.mfg_windows || job.windows || []).length
+  const hasSell = job.sell_price != null && job.sell_price !== ''
+  const margin = marginOf(job, cost)
   return (
-    <div className="component-item" {...clickable(() => onOpen(job))}>
-      <div className="component-avatar">{stage.emoji}</div>
-      <div className="component-info">
-        <div className="component-name">{job.customer_name || 'Untitled job'}</div>
-        <div className="component-sub">
-          {job.job_number ? `#${job.job_number} · ` : ''}{formatDate(job.created_at)}
-          {' · '}{count} window{count !== 1 ? 's' : ''}
-        </div>
-      </div>
-      <SellMargin job={job} cost={cost} />
-      {type && (
-        <span style={{
-          fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 4,
-          background: type.bg, color: type.fg, flexShrink: 0,
-        }}>{type.label}</span>
-      )}
-      <ChevronRightIcon size={16} color="var(--warm-200)" style={{ flexShrink: 0 }} />
-    </div>
+    <tr className="clickable" {...clickable(() => onOpen(job))}
+      aria-label={job.customer_name || 'Untitled job'}>
+      <td>
+        <div className="name">{job.customer_name || 'Untitled job'}</div>
+        {job.job_number && <div className="sub">#{job.job_number}</div>}
+      </td>
+      <td className="shrink">{type && <span className={`tag ${type.cls}`}>{type.label}</span>}</td>
+      <td className="muted">{formatDate(job.created_at)}</td>
+      <td className="num">{count}</td>
+      <td className="num" title={cost != null && cost > 0 ? `Cost ${money(cost)}` : 'No cost yet'}>
+        {hasSell ? money(job.sell_price) : <span className="muted">—</span>}
+      </td>
+      <td className="num" style={{
+        fontWeight: 600,
+        color: margin == null ? 'var(--warm-300)' : margin < 0 ? 'var(--danger)' : 'var(--accent-text)',
+      }}>
+        {margin == null ? (hasSell ? 'No cost' : '—') : `${margin < 0 ? '−' : ''}${Math.abs(margin).toFixed(1)}%`}
+      </td>
+    </tr>
   )
 }
 
@@ -96,15 +92,21 @@ export default function JobList({ jobs, products = [], costs = {}, onOpen, onCre
       </div>
 
       <div className="scroll-area">
-        {/* Every stage at a glance; tap one to jump to it. */}
+        {/* Every stage at a glance; click one to jump to it. Empty stages step
+            back so the eye lands on where the work is. */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 8, padding: 16 }}>
-          {STAGES.map(s => (
-            <button key={s.id} className="summary-card" onClick={() => jump(s.id)}
-              style={{ cursor: 'pointer', padding: '10px 4px' }}>
-              <div className="summary-val">{byStage[s.id].length}</div>
-              <div className="summary-lbl">{s.label}</div>
-            </button>
-          ))}
+          {STAGES.map(s => {
+            const n = byStage[s.id].length
+            const cls = n === 0 ? ' zero' : NEEDS_SOMEONE.has(s.id) ? ' attn' : ''
+            return (
+              <button key={s.id} className={`summary-card${cls}`} onClick={() => jump(s.id)}
+                disabled={n === 0} aria-label={`${s.label}: ${n}`}
+                style={{ cursor: n ? 'pointer' : 'default', padding: '10px 4px' }}>
+                <div className="summary-val">{n}</div>
+                <div className="summary-lbl">{s.label}</div>
+              </button>
+            )
+          })}
         </div>
 
         {STAGES.map(s => {
@@ -116,11 +118,25 @@ export default function JobList({ jobs, products = [], costs = {}, onOpen, onCre
           return (
             <div key={s.id} id={`stage-${s.id}`} style={{ scrollMarginTop: 70 }}>
               <div className="section-title" style={{ padding: '8px 16px' }}>
-                {s.emoji} {s.label} · {byStage[s.id].length}
+                {s.label} · {byStage[s.id].length}
               </div>
               <div style={{ padding: '0 16px', marginBottom: 16 }}>
                 <div className="card">
-                  {list.map(job => <JobRow key={job.id} job={job} products={products} cost={costs[job.id]?.cost ?? null} onOpen={onOpen} />)}
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Customer</th>
+                        <th className="shrink">Type</th>
+                        <th>Created</th>
+                        <th className="num">Windows</th>
+                        <th className="num">Sell</th>
+                        <th className="num">Margin</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {list.map(job => <JobRow key={job.id} job={job} products={products} cost={costs[job.id]?.cost ?? null} onOpen={onOpen} />)}
+                    </tbody>
+                  </table>
                 </div>
                 {hidden > 0 && (
                   <button className="btn btn-secondary btn-block btn-sm" style={{ marginTop: 8 }}

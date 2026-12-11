@@ -19,18 +19,18 @@ const C_OTHER  = 'var(--warm-300)'
 function Tile({ label, value, sub, tip, tone }) {
   return (
     <div className="summary-card" style={{ textAlign: 'left', borderColor: tone === 'danger' ? 'var(--danger)' : undefined }}>
-      <div style={{ fontSize: 12.5, color: tone === 'danger' ? 'var(--danger)' : 'var(--warm-300)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+      <div style={{ fontSize: '0.7813rem', color: tone === 'danger' ? 'var(--danger)' : 'var(--warm-300)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
         {label}{tip && <InfoTip>{tip}</InfoTip>}
       </div>
-      <div className="summary-val" style={{ fontSize: 24, marginTop: 2 }}>{value}</div>
-      {sub && <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>{sub}</div>}
+      <div className="summary-val" style={{ fontSize: '1.5rem', marginTop: 2 }}>{value}</div>
+      {sub && <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>{sub}</div>}
     </div>
   )
 }
 
 function Legend({ items }) {
   return (
-    <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'var(--warm-300)', marginBottom: 6 }}>
+    <div style={{ display: 'flex', gap: 14, fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 6 }}>
       {items.map(([label, color]) => (
         <span key={label} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
           <span style={{ width: 10, height: 10, borderRadius: 2, background: color }} />{label}
@@ -224,7 +224,7 @@ export default function StatsPage({ jobs, costs, typeOf, onOpen, onSetSellPrice 
                 <div className="card card-body">
                   {types.map(t => (
                     <div key={t.type} style={{ marginBottom: 14 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, marginBottom: 5 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8438rem', marginBottom: 5 }}>
                         <span>{t.type === 'track' ? 'Tracks' : 'Blinds'} · {t.jobs} job{t.jobs !== 1 ? 's' : ''} · avg {money(t.avgSell)}</span>
                         <strong>{pct(t.margin)}</strong>
                       </div>
@@ -233,7 +233,7 @@ export default function StatsPage({ jobs, costs, typeOf, onOpen, onSetSellPrice 
                       </div>
                     </div>
                   ))}
-                  <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>Picked up jobs in the chosen period, both types.</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>Picked up jobs in the chosen period, both types.</div>
                 </div>
               </Section>
             </div>
@@ -245,7 +245,7 @@ export default function StatsPage({ jobs, costs, typeOf, onOpen, onSetSellPrice 
                     <JobLine key={r.job.id} r={r} onOpen={onOpen} right={
                       <div style={{ textAlign: 'right', flexShrink: 0 }}>
                         <div style={{ fontWeight: 700 }}>{money(r.profit)}</div>
-                        <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>{pct(r.profit / r.sell * 100)} of {money(r.sell)}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>{pct(r.profit / r.sell * 100)} of {money(r.sell)}</div>
                       </div>} />
                   ))}
                 </div>
@@ -261,7 +261,7 @@ export default function StatsPage({ jobs, costs, typeOf, onOpen, onSetSellPrice 
                 <JobLine key={r.job.id} r={r} onOpen={onOpen} right={
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
                     <div style={{ fontWeight: 700, color: 'var(--danger)' }}>{money2(r.profit)}</div>
-                    <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>sell {money2(r.sell)} · cost {money2(r.cost)}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>sell {money2(r.sell)} · cost {money2(r.cost)}</div>
                   </div>} />
               ))}
             </div>
@@ -277,7 +277,7 @@ export default function StatsPage({ jobs, costs, typeOf, onOpen, onSetSellPrice 
             {unpriced.map(r => (
               <JobLine key={r.job.id} r={r} onOpen={onOpen} right={
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }} onClick={e => e.stopPropagation()}>
-                  <span style={{ fontSize: 12, color: 'var(--warm-300)', textAlign: 'right' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', textAlign: 'right' }}>
                     cost {r.cost != null && r.cost > 0 ? money2(r.cost) : '—'}
                   </span>
                   <DraftInput className="field-input" type="number" step="0.01" min="0"

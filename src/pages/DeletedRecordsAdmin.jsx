@@ -49,16 +49,16 @@ export default function DeletedRecordsAdmin({
     return (
       <div key={rec.id} style={{ borderBottom: '1px solid var(--warm-100)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
-          <div className="component-avatar" style={{ fontSize: 16, flexShrink: 0 }}>{meta.emoji}</div>
+          <div className="component-avatar" style={{ fontSize: '1rem', flexShrink: 0 }}>{meta.emoji}</div>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 600 }}>{rec.label || '(no label)'}</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.8438rem', fontWeight: 600 }}>{rec.label || '(no label)'}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {meta.name}
               {extra ? ` · ${extra}` : ''}
               {' · deleted '}{when(rec.deleted_at)}
             </div>
             {rec.restored_at && (
-              <div style={{ fontSize: 12, color: 'var(--success)', marginTop: 2, fontWeight: 600 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--success)', marginTop: 2, fontWeight: 600 }}>
                 Restored {when(rec.restored_at)}
               </div>
             )}
@@ -66,14 +66,14 @@ export default function DeletedRecordsAdmin({
           <button onClick={() => setOpenId(isOpen ? null : rec.id)}
             style={{
               background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0,
-              fontSize: 12, fontWeight: 600, color: 'var(--warm-300)', padding: 4,
+              fontSize: '0.75rem', fontWeight: 600, color: 'var(--warm-300)', padding: 4,
             }}>
             {isOpen ? 'Hide' : 'Details'}
           </button>
           {!rec.restored_at && (
             <button className="btn btn-primary" disabled={restoring === rec.id}
               onClick={() => onRestore(rec)}
-              style={{ flexShrink: 0, padding: '7px 13px', fontSize: 12.5 }}>
+              style={{ flexShrink: 0, padding: '7px 13px', fontSize: '0.7813rem' }}>
               {restoring === rec.id ? 'Restoring…' : 'Restore'}
             </button>
           )}
@@ -82,7 +82,7 @@ export default function DeletedRecordsAdmin({
         {isOpen && (
           <pre style={{
             margin: 0, padding: '10px 14px 14px', background: 'var(--warm-100)',
-            fontSize: 12, lineHeight: 1.45, overflowX: 'auto',
+            fontSize: '0.75rem', lineHeight: 1.45, overflowX: 'auto',
             color: 'var(--warm-300)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
           }}>{JSON.stringify(rec.payload, null, 2)}</pre>
         )}
@@ -93,12 +93,12 @@ export default function DeletedRecordsAdmin({
   return (
     <>
       <div className="header">
-        <div className="header-title" style={{ fontSize: 15 }}>Deleted Items</div>
+        <div className="header-title" style={{ fontSize: '0.9375rem' }}>Deleted Items</div>
       </div>
 
       <div className="scroll-area">
         <div style={{ padding: 16 }}>
-          <div style={{ fontSize: 12.5, color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
             Every deleted job and window is copied here first, by the database itself — so it
             catches deletes from anywhere, not just this app. A job is kept together with its
             windows, and restoring puts it back under its original id. Nothing here expires.
@@ -108,7 +108,7 @@ export default function DeletedRecordsAdmin({
             <div style={{
               background: 'var(--warning-bg)', borderLeft: '3px solid var(--warning)',
               borderRadius: 'var(--radius-sm)', padding: '11px 13px',
-              fontSize: 12.5, color: 'var(--warning)',
+              fontSize: '0.7813rem', color: 'var(--warning)',
             }}>
               The <strong>deleted_records</strong> table doesn’t exist yet — run
               <strong> supabase_deleted_records.sql</strong> to switch this on. Until then

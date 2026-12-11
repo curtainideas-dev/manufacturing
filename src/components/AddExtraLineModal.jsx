@@ -83,7 +83,7 @@ export default function AddExtraLineModal({
         <div className="modal-header">
           <div>
             <div className="modal-title">Add component</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {scope === 'job'
                 ? 'For the job — not tied to any one window'
                 : 'This window only'}
@@ -106,7 +106,7 @@ export default function AddExtraLineModal({
             maxHeight: 240, overflowY: 'auto', marginBottom: 14,
           }}>
             {choices.length === 0 ? (
-              <div style={{ padding: '18px 14px', fontSize: 12.5, color: 'var(--warm-300)', textAlign: 'center' }}>
+              <div style={{ padding: '18px 14px', fontSize: '0.7813rem', color: 'var(--warm-300)', textAlign: 'center' }}>
                 {search
                   ? 'No components match.'
                   : 'Everything is already on this BOM. To need more of a part that is here, change its quantity.'}
@@ -125,18 +125,18 @@ export default function AddExtraLineModal({
                   }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
+                      <div style={{ fontSize: '0.8438rem', fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
                         {typeMeta(c).emoji} {c.name}
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                         {c.unit}
                         {c.supplier_pn ? ` · ${c.supplier_pn}` : ''}
                         {(c.colour_variants || []).length > 0 ? ` · ${c.colour_variants.length} colours` : ''}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 600 }}>${Number(c.unit_cost || 0).toFixed(2)}</div>
-                      {stock && <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>${Number(c.unit_cost || 0).toFixed(2)}</div>
+                      {stock && <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </div>
                   </div>
                 </button>
@@ -156,13 +156,13 @@ export default function AddExtraLineModal({
                       onClick={() => setColour(on ? null : v)}
                       style={{
                         flex: '1 1 30%', minWidth: 90, padding: '8px', borderRadius: 8,
-                        cursor: 'pointer', fontSize: 12.5, fontWeight: 600,
+                        cursor: 'pointer', fontSize: '0.7813rem', fontWeight: 600,
                         border: `1.5px solid ${on ? 'var(--accent)' : 'var(--warm-200)'}`,
                         background: on ? 'var(--accent-bg)' : '#fff',
                         color: on ? 'var(--accent-dark)' : 'var(--ink)',
                       }}>
                       {v.name}
-                      {stock && <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      {stock && <div style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </button>
                   )
                 })}
@@ -181,7 +181,7 @@ export default function AddExtraLineModal({
             {/* A bar is counted in millimetres of cut, not in bars — the same
                 units the recipe's own lines use, so the two add up. */}
             {picked?.order_type === 'bar' && (
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 5 }}>
                 Length to cut, in {picked.unit} — this is added to the bar packing like any other cut.
               </div>
             )}
@@ -191,7 +191,7 @@ export default function AddExtraLineModal({
             <label className="field-label">Why (optional)</label>
             <input className="field-input" value={note} onChange={e => setNote(e.target.value)}
               placeholder="e.g. track spliced at the bay window" />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 5 }}>
               Shown beside the line, so the next person doesn't have to guess why it's there.
             </div>
           </div>
@@ -202,14 +202,14 @@ export default function AddExtraLineModal({
               padding: '11px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
                   Adds to the job
                 </div>
-                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 1 }}>
+                <div style={{ fontSize: '0.75rem', opacity: 0.7, marginTop: 1 }}>
                   {qtyNum} {picked.unit} × ${Number(picked.unit_cost || 0).toFixed(2)}
                 </div>
               </div>
-              <div style={{ fontSize: 20, fontWeight: 700 }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>
                 ${(qtyNum * Number(picked.unit_cost || 0)).toFixed(2)}
               </div>
             </div>
