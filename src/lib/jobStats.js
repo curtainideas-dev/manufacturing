@@ -1,8 +1,8 @@
 /**
  * Figures for the Statistics screen.
  *
- * Every job is dated by when it was created (its PO date). A job counts as
- * earned once it is Picked up; until then its sell price is "in the pipeline".
+ * A job counts as earned once it is Picked up, in the month it was picked up;
+ * until then its sell price is "in the pipeline", dated by when it came in.
  *
  * Profit is the sell price less the job's cost — the frozen cost once there is
  * one, else today's — the same basis the job's own margin uses. A job counts
@@ -35,7 +35,20 @@ export function periodRange(period, now = new Date()) {
   }
 }
 
-export const jobDate = (job) => job.created_at ? new Date(job.created_at) : null
+const toDate = (v) => v ? new Date(v) : null
+
+/**
+ * When a picked up job was picked up. picked_up_at is set by the database on
+ * the move (see the job_stage_events migration); before that migration has
+ * run it is missing, and the manufacture date, else the PO date, stands in —
+ * the same estimate the migration fills old jobs with.
+ */
+export const pickupDate = (job) =>
+  toDate(job.picked_up_at) || toDate(job.date_manufacture) || toDate(job.created_at)
+
+/** The date a job is counted in: its pickup once picked up, else when it came in. */
+export const jobDate = (job) =>
+  job.status === 'completed' ? pickupDate(job) : toDate(job.created_at)
 
 const num = (v) => (v === null || v === undefined || v === '') ? null : Number(v)
 

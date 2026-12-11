@@ -2,7 +2,10 @@ import { useState, useMemo, useRef, Fragment } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon, TrashIcon, GripIcon, CopyIcon } from '../components/Icons'
 import { buildWindowBOM, calcJobSummary, applyFabricNesting, missingAnswers, fabricSelectionFor, substitutionsFor, buildJobExtraLines, jobProductType, jobLabourHours, fmtHours, fmt, fmtQty } from '../lib/bomEngine'
 import { describeCombo } from '../lib/pricingCombos'
-import { STAGES, MOVES, stageIndex, isEditableStage, isProductionStage } from '../lib/jobStages'
+import { STAGES, MOVES, stageOf, stageIndex, isEditableStage, isProductionStage } from '../lib/jobStages'
+
+const eventDay  = (ev) => new Date(ev.moved_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
+const eventWhen = (ev) => new Date(ev.moved_at).toLocaleString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 import WindowGrid from '../components/WindowGrid'
 import { exportJobPack } from '../lib/exportJobPack'
 import { exportCutSheetPDF, fabricCutGroups } from '../lib/exportCutSheet'
@@ -135,7 +138,7 @@ const FabricRollChoice = ({ rolls = [], choice = {}, onChange, frozen = false })
 export default function JobDetail({
   job, products, productComponentsMap, optionDefsFor,
   allComponents = [], suppliers = [], stockMap = {}, stockBars = [], kinds = [],
-  onBack, onUpdate, onDelete, onAddWindow, onOpenWindow, onDuplicateWindow, onUpdateWindow, onReorderWindows, onMove, onAttachPO, poUploading, onRecordOffcuts, pendingOffcutCount = 0, onOrderFabric,
+  onBack, onUpdate, onDelete, onAddWindow, onOpenWindow, onDuplicateWindow, onUpdateWindow, onReorderWindows, onMove, onAttachPO, poUploading, onRecordOffcuts, pendingOffcutCount = 0, onOrderFabric, stageEvents = [],
 }) {
   const [tab, setTab]         = useState('windows')
   const [exporting, setExporting] = useState(null) // 'workshop' | 'bom' | null
@@ -237,6 +240,10 @@ export default function JobDetail({
   const locked       = !editable
   const hasWindows   = (job.windows || []).length > 0
   const moves        = MOVES[job.status] || {}
+
+  // The most recent move into each stage (events arrive oldest first).
+  const lastEntry = {}
+  stageEvents.forEach(ev => { lastEntry[ev.to_status] = ev })
 
   /* ------------------------------------------------------------- margin --
    * One sell price for the whole job, typed in from the customer's PO.
@@ -564,12 +571,36 @@ export default function JobDetail({
           {/* Where the job is, and the one step forward or back from here. */}
           <div className="card card-body" style={{ marginBottom: 16 }}>
             <div className="stage-bar">
-              {STAGES.map((s, i) => (
-                <div key={s.id} className={`stage-step${i < stageIndex(job.status) ? ' done' : ''}${s.id === job.status ? ' now' : ''}`}>
-                  {s.label}
-                </div>
-              ))}
+              {STAGES.map((s, i) => {
+                // The last time the job reached this stage, for stages it has
+                // reached and not since been moved back from.
+                const ev = i <= stageIndex(job.status) ? lastEntry[s.id] : null
+                return (
+                  <div key={s.id} className={`stage-step${i < stageIndex(job.status) ? ' done' : ''}${s.id === job.status ? ' now' : ''}`}>
+                    {s.label}
+                    {ev && <div className="stage-date">{eventDay(ev)}{ev.estimated ? '*' : ''}</div>}
+                  </div>
+                )
+              })}
             </div>
+            {stageEvents.length > 0 && (
+              <details className="stage-history">
+                <summary>History · {stageEvents.length} move{stageEvents.length !== 1 ? 's' : ''}</summary>
+                <ol>
+                  {[...stageEvents].reverse().map(ev => (
+                    <li key={ev.id}>
+                      <span>{ev.from_status ? `${stageOf(ev.from_status).label} → ` : ''}{stageOf(ev.to_status).label}</span>
+                      <span className="stage-history-when">
+                        {ev.estimated ? `${eventDay(ev)} · estimated` : eventWhen(ev)}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                {stageEvents.some(ev => ev.estimated) && (
+                  <div className="stage-history-note">* Estimated: this move happened before dates were recorded.</div>
+                )}
+              </details>
+            )}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <div style={{ flex: 1, minWidth: 180, fontSize: 12.5, color: blocked ? 'var(--warning)' : 'var(--warm-300)' }}>
                 {blocked || (checking ? 'All windows checked. Prices freeze at the next step.' : '')}

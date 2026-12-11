@@ -133,6 +133,7 @@ export default function App() {
   const [deductSaving, setDeductSaving]           = useState(false)
   const [recordOffcutsOpen, setRecordOffcutsOpen] = useState(false)
   const [jobMovements, setJobMovements]           = useState([])
+  const [stageEvents, setStageEvents]             = useState({ jobId: null, list: [] })
   // The lines a job is about to be completed without deducting, or null when
   // there is nothing to ask about.
   // What Mark made is about to take off the shelf (planJobDeduction), or null.
@@ -1735,6 +1736,20 @@ export default function App() {
     else setJobMovements([])
   }, [currentJob?.id, loadJobMovements])
 
+  // Every stage move of the open job, oldest first. Written by a database
+  // trigger (see the job_stage_events migration), so it is read again after
+  // each move. Until that migration has run the table isn't there; the job
+  // page then shows no dates rather than an error.
+  useEffect(() => {
+    const jobId = currentJob?.id
+    if (!jobId) return
+    let live = true
+    supabase.from('mfg_job_stage_events').select('*')
+      .eq('job_id', jobId).order('moved_at')
+      .then(({ data, error }) => { if (live) setStageEvents({ jobId, list: error ? [] : data || [] }) })
+    return () => { live = false }
+  }, [currentJob?.id, currentJob?.status])
+
   const pendingOffcuts = useMemo(() => (jobMovements || [])
     .filter(m => Array.isArray(m.planned_offcuts) && m.planned_offcuts.length > 0
       && !m.offcuts_recorded_at)
@@ -2516,6 +2531,7 @@ export default function App() {
           onUpdateWindow={handleWindowUpdate}
           onReorderWindows={handleWindowsReorder}
           onMove={handleJobMove}
+          stageEvents={stageEvents.jobId === currentJob.id ? stageEvents.list : []}
           onAttachPO={handleAttachPO}
           poUploading={poUploading}
           onRecordOffcuts={() => setRecordOffcutsOpen(true)}
