@@ -30,10 +30,10 @@ export default function ReceiveBarsModal({ open, component, colourVariant, stock
 
           <div style={{
             background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-            padding: '10px 14px', marginBottom: 20, fontSize: 14, fontWeight: 600,
+            padding: '10px 14px', marginBottom: 20, fontSize: '0.875rem', fontWeight: 600,
           }}>
             {component.name}{colourLabel}
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
               {component.supplier_pn
                 ? `${component.supplier_pn}${colourVariant ? `-${colourVariant.suffix}` : ''}`
                 : 'No part no.'}
@@ -48,8 +48,8 @@ export default function ReceiveBarsModal({ open, component, colourVariant, stock
             marginBottom: 20, padding: '12px 16px',
             background: '#fff', border: '1px solid var(--warm-200)', borderRadius: 'var(--radius-sm)',
           }}>
-            <div style={{ fontSize: 13, color: 'var(--warm-300)' }}>Currently on hand</div>
-            <div style={{ fontSize: 22, fontWeight: 700 }}>{currentQty} bars</div>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)' }}>Currently on hand</div>
+            <div style={{ fontSize: '1.375rem', fontWeight: 700 }}>{currentQty} bars</div>
           </div>
 
           <div className="field">
@@ -63,7 +63,7 @@ export default function ReceiveBarsModal({ open, component, colourVariant, stock
               onChange={e => setQty(e.target.value)}
               placeholder="0"
               autoFocus
-              style={{ fontSize: 36, fontWeight: 700, textAlign: 'right' }}
+              style={{ fontSize: '2.25rem', fontWeight: 700, textAlign: 'right' }}
             />
           </div>
 
@@ -71,7 +71,7 @@ export default function ReceiveBarsModal({ open, component, colourVariant, stock
             <div style={{
               marginTop: 12, padding: '10px 14px',
               background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-              fontSize: 13, color: 'var(--warm-300)',
+              fontSize: '0.8125rem', color: 'var(--warm-300)',
             }}>
               New total: <strong style={{ color: 'var(--ink)' }}>{currentQty + parsed} bars</strong>
             </div>

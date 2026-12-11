@@ -59,7 +59,7 @@ export default function AddToPOModal({
         <div className="modal-header">
           <div>
             <div className="modal-title">Add to Order</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {supplier?.name || 'No supplier'}
             </div>
           </div>
@@ -71,10 +71,10 @@ export default function AddToPOModal({
         <div className="modal-body">
           <div style={{
             background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-            padding: '10px 14px', marginBottom: 16, fontSize: 14, fontWeight: 600,
+            padding: '10px 14px', marginBottom: 16, fontSize: '0.875rem', fontWeight: 600,
           }}>
             {component.name}{colourLabel}
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
               {component.supplier_pn
                 ? `${component.supplier_pn}${colourVariant ? `-${colourVariant.suffix}` : ''}`
                 : 'No part no.'}
@@ -88,12 +88,12 @@ export default function AddToPOModal({
             background: willCreate ? 'var(--accent-bg)' : '#fff',
             border: `1px solid ${willCreate ? 'var(--accent)' : 'var(--warm-200)'}`,
           }}>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)' }}>
+            <div style={{ fontSize: '0.7813rem', fontWeight: 700, color: 'var(--ink)' }}>
               {willCreate
                 ? `New draft order for ${supplier?.name || 'this supplier'}`
                 : `${poDisplayNumber(po)} · draft`}
             </div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {willCreate
                 ? 'No order is open for them, so one will be started with this line on it.'
                 : existingQty > 0
@@ -111,8 +111,8 @@ export default function AddToPOModal({
               onChange={e => setQty(e.target.value)}
               onFocus={e => e.target.select()}
               autoFocus
-              style={{ fontSize: 36, fontWeight: 700, textAlign: 'right' }} />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+              style={{ fontSize: '2.25rem', fontWeight: 700, textAlign: 'right' }} />
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
               Ordered as {unitWord}s, the way {supplier?.name || 'the supplier'} sells it
               {shelfQty ? ` — ${shelfQty} on the shelf` : ''}
             </div>
@@ -124,15 +124,15 @@ export default function AddToPOModal({
               background: 'var(--warm-100)',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
-              <span style={{ fontSize: 12.5, color: 'var(--warm-300)' }}>
+              <span style={{ fontSize: '0.7813rem', color: 'var(--warm-300)' }}>
                 {parsed} × ${info.price.toFixed(2)}
               </span>
-              <strong style={{ fontSize: 16 }}>${lineTotal.toFixed(2)}</strong>
+              <strong style={{ fontSize: '1rem' }}>${lineTotal.toFixed(2)}</strong>
             </div>
           )}
 
           {info.price === 0 && (
-            <div style={{ marginTop: 12, fontSize: 12, color: 'var(--warning)', lineHeight: 1.5 }}>
+            <div style={{ marginTop: 12, fontSize: '0.75rem', color: 'var(--warning)', lineHeight: 1.5 }}>
               ⚠️ No {unitWord} price set on this component, so the line will total $0.
               Set one in the component library if the order needs a value.
             </div>

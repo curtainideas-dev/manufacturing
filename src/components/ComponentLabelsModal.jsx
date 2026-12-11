@@ -88,7 +88,7 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
   const renderSection = (title, list) => list.length === 0 ? null : (
     <div style={{ marginBottom: 12 }}>
       <div style={{
-        fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+        fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
         letterSpacing: '0.08em', color: 'var(--warm-300)', padding: '6px 0',
       }}>{title}</div>
       {list.map(r => (
@@ -97,23 +97,23 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
             <input type="checkbox" checked={!!selected[r.key]} onChange={() => toggle(r.key)}
               style={{ width: 18, height: 18, flexShrink: 0, accentColor: 'var(--accent)' }} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 14, fontWeight: 600 }}>
+              <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>
                 {r.name}{r.colour && <span style={{ fontWeight: 400, color: 'var(--warm-300)' }}> · {r.colour}</span>}
               </div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', fontFamily: 'monospace' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontFamily: 'monospace' }}>
                 {r.partNumber || '—'}
               </div>
             </div>
           </label>
           {selected[r.key] && (
             <div style={{ marginLeft: 28, marginTop: 6 }}>
-              <label className="field-label" htmlFor={`lbl-${r.key}`} style={{ fontSize: 12 }}>
+              <label className="field-label" htmlFor={`lbl-${r.key}`} style={{ fontSize: '0.75rem' }}>
                 Name on label
               </label>
               <input id={`lbl-${r.key}`} className="field-input"
                 value={names[r.key] ?? r.name}
                 onChange={e => setNames(n => ({ ...n, [r.key]: e.target.value }))}
-                style={{ fontSize: 14, padding: '6px 8px' }} />
+                style={{ fontSize: '0.875rem', padding: '6px 8px' }} />
             </div>
           )}
         </div>
@@ -133,13 +133,13 @@ export default function ComponentLabelsModal({ open, components, suppliers, stoc
         </div>
 
         <div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 10 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 10 }}>
             Tick the components to label — one 62 x 40mm sticker per component/colour.
             Scanning a label's QR code with a phone opens the reorder screen for that part.
           </div>
           <input className="field-input" placeholder="Search name, supplier or part no..."
             value={search} onChange={e => setSearch(e.target.value)}
-            style={{ fontSize: 14, marginBottom: 8 }} />
+            style={{ fontSize: '0.875rem', marginBottom: 8 }} />
 
           {rows.length === 0 ? (
             <div className="empty-state" style={{ padding: '24px 20px' }}>

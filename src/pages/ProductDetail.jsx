@@ -51,7 +51,7 @@ function BadgeRow({ items, style }) {
     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4, ...style }}>
       {items.map((b, i) => (
         <span key={i} style={{
-          fontSize: 12, fontWeight: 700, padding: '1px 6px',
+          fontSize: '0.75rem', fontWeight: 700, padding: '1px 6px',
           borderRadius: 4, background: b.bg, color: b.fg,
         }}>{b.t}</span>
       ))}
@@ -63,10 +63,10 @@ const priceOf = pc => Number(pc.component?.unit_cost || 0)
 
 function PriceCell({ pc }) {
   return (
-    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)' }}>
+    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--ink)' }}>
       ${priceOf(pc).toFixed(2)}
       {Number(pc.component?.discount) > 0 && (
-        <span style={{ fontSize: 12, color: 'var(--success)', marginLeft: 4 }}>
+        <span style={{ fontSize: '0.75rem', color: 'var(--success)', marginLeft: 4 }}>
           −{pc.component?.discount}%
         </span>
       )}
@@ -197,11 +197,11 @@ export default function ProductDetail({
         <button className="header-back" onClick={onBack}>
           <ChevronLeftIcon size={18} /> Products
         </button>
-        <div className="header-title" style={{ fontSize: 15 }} />
+        <div className="header-title" style={{ fontSize: '0.9375rem' }} />
         <div className="header-actions" style={{ display: 'flex', alignItems: 'center' }}>
           {(isTrack || isBlind) && (
             <button
-              style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
+              style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
               onClick={() => onExportPricing(gridFabric)}
               disabled={pricingExporting || productComponents.length === 0}
             >
@@ -209,7 +209,7 @@ export default function ProductDetail({
             </button>
           )}
           <button
-            style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
+            style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
             onClick={() => setShowDupMenu(v => !v)}
           >
             ⧉ Duplicate
@@ -219,10 +219,10 @@ export default function ProductDetail({
 
       {/* Duplicate panel */}
       {showDupMenu && (
-        <div style={{ background: 'var(--accent-bg)', borderBottom: '1px solid #c8e89a', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent-dark)' }}>Duplicate "{product.name}"</div>
+        <div style={{ background: 'var(--accent-bg)', borderBottom: '1px solid var(--accent-border)', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--accent-dark)' }}>Duplicate "{product.name}"</div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <input className="field-input" style={{ fontSize: 14, flex: 1 }}
+            <input className="field-input" style={{ fontSize: '0.875rem', flex: 1 }}
               placeholder={`${product.name} (copy)`} value={newName}
               onChange={e => setNewName(e.target.value)} />
             <button className="btn btn-primary" onClick={handleDuplicate} disabled={saving}>
@@ -230,7 +230,7 @@ export default function ProductDetail({
             </button>
             <button className="btn btn-secondary" onClick={() => { setShowDupMenu(false); setNewName('') }}>Cancel</button>
           </div>
-          <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>Creates a new product with the same recipe — edit independently after.</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>Creates a new product with the same recipe — edit independently after.</div>
         </div>
       )}
 
@@ -294,7 +294,7 @@ export default function ProductDetail({
               recipe line, but it feeds the price grid at the bottom. */}
           {isBlind && (
             <div className="card card-body" style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8 }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8 }}>
                 Fabric
                 <InfoTip>
                   Priced per metre off the roll, charged on the share of the roll's width the cut
@@ -318,10 +318,10 @@ export default function ProductDetail({
                     ))}
                   </select>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
-                    <div style={{ fontSize: 12.5, color: 'var(--warm-300)' }}>
+                    <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)' }}>
                       Costs <strong style={{ color: 'var(--ink)' }}>${fabricSqmRate(gridFabric, product.fabric_roll_width_mm).toFixed(2)}/m²</strong>
                     </div>
-                    <div style={{ fontSize: 12.5, fontWeight: 700, color: gridCategory ? 'var(--accent-dark)' : 'var(--warning)' }}>
+                    <div style={{ fontSize: '0.7813rem', fontWeight: 700, color: gridCategory ? 'var(--accent-dark)' : 'var(--warning)' }}>
                       {gridCategory
                         ? `Sells on ${gridCategory.name || gridCategory.code}`
                         : 'No sell category'}
@@ -329,7 +329,7 @@ export default function ProductDetail({
                   </div>
                 </>
               ) : (
-                <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                   No fabrics in the component library yet.
                 </div>
               )}
@@ -374,7 +374,7 @@ export default function ProductDetail({
                 return (
                   <div style={{
                     marginTop: 10, padding: '10px 12px', background: 'var(--warm-100)',
-                    borderRadius: 'var(--radius-sm)', fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.6,
+                    borderRadius: 'var(--radius-sm)', fontSize: '0.75rem', color: 'var(--warm-300)', lineHeight: 1.6,
                   }}>
                     <div style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>
                       A {exW.toLocaleString()} × {exD.toLocaleString()} window on this product
@@ -412,8 +412,8 @@ export default function ProductDetail({
           <div className="card" style={{ marginBottom: 12 }}>
             {productComponents.length === 0 ? (
               <div className="empty-state" style={{ padding: '28px 20px' }}>
-                <div className="empty-icon" style={{ fontSize: 32 }}>🧩</div>
-                <div className="empty-title" style={{ fontSize: 17 }}>No components yet</div>
+                <div className="empty-icon" style={{ fontSize: '2rem' }}>🧩</div>
+                <div className="empty-title" style={{ fontSize: '1.0625rem' }}>No components yet</div>
                 <div className="empty-desc">Add components to build the recipe for this product</div>
               </div>
             ) : recipeGroups.map(group => {
@@ -424,7 +424,7 @@ export default function ProductDetail({
               if (group.lines.length === 1) {
                 return (
                   <div key={group.key} className="component-item" {...clickable(() => setEditingPc(first))}>
-                    <div className="component-avatar" style={{ fontSize: 16 }}>📦</div>
+                    <div className="component-avatar" style={{ fontSize: '1rem' }}>📦</div>
                     <div className="component-info">
                       <div className="component-name">{first.component?.name || '—'}</div>
                       <div className="component-sub">
@@ -436,7 +436,7 @@ export default function ProductDetail({
                     </div>
                     <div className="component-right">
                       <PriceCell pc={first} />
-                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                         {COST_TYPE_LABELS[first.cost_type]}
                       </div>
                     </div>
@@ -462,7 +462,7 @@ export default function ProductDetail({
                   <div className="component-item" {...clickable(() =>
                     setOpenGroups(o => ({ ...o, [group.key]: !o[group.key] })), { 'aria-expanded': !!openGroups[group.key] })}>
                     <div className="component-avatar" style={{
-                      fontSize: 16,
+                      fontSize: '1rem',
                       background: group.isAlternatives ? 'var(--blue-bg)' : undefined,
                     }}>
                       {group.isAlternatives ? '🔀' : '📦'}
@@ -471,7 +471,7 @@ export default function ProductDetail({
                       <div className="component-name">
                         {group.label}
                         <span style={{
-                          fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+                          fontSize: '0.75rem', fontWeight: 700, marginLeft: 6, padding: '1px 6px',
                           borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)',
                         }}>{group.lines.length}</span>
                       </div>
@@ -491,7 +491,7 @@ export default function ProductDetail({
                         <div style={{
                           background: 'var(--warning-bg)', borderLeft: '3px solid var(--warning)',
                           borderRadius: 'var(--radius-sm)', padding: '7px 10px', marginTop: 7,
-                          fontSize: 12, color: 'var(--warning)', lineHeight: 1.45,
+                          fontSize: '0.75rem', color: 'var(--warning)', lineHeight: 1.45,
                         }}>
                           {overlapsByKind[group.label].map((o, i) => (
                             <div key={i}>
@@ -507,11 +507,11 @@ export default function ProductDetail({
                     </div>
                     <div className="component-right">
                       {spansPrices
-                        ? <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)' }}>
+                        ? <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--ink)' }}>
                             ${lo.toFixed(2)}–${hi.toFixed(2)}
                           </div>
                         : <PriceCell pc={first} />}
-                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                         {open ? 'Hide lines' : 'Show lines'}
                       </div>
                     </div>
@@ -530,7 +530,7 @@ export default function ProductDetail({
                           borderLeft: '3px solid var(--warm-200)',
                         }}>
                         <div className="component-info">
-                          <div className="component-name" style={{ fontSize: 13 }}>
+                          <div className="component-name" style={{ fontSize: '0.8125rem' }}>
                             {/* Named per line inside an alternatives group, where
                                 the parts differ; inside a same-part group the
                                 header already said it, so the formula leads. */}
@@ -544,7 +544,7 @@ export default function ProductDetail({
                         </div>
                         <div className="component-right">
                           {group.isAlternatives && <PriceCell pc={pc} />}
-                          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                             {COST_TYPE_LABELS[pc.cost_type]}
                           </div>
                         </div>
@@ -573,7 +573,7 @@ export default function ProductDetail({
                 </InfoTip>
               </div>
               {assumed.length > 0 && (
-                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 8 }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 8 }}>
                   Priced as {assumed.join(' · ')}
                 </div>
               )}
@@ -586,14 +586,14 @@ export default function ProductDetail({
                     <thead>
                       <tr style={{ background: 'var(--accent-dark)' }}>
                         <th style={{
-                          padding: '9px 12px', textAlign: 'left', fontSize: 12, fontWeight: 700,
+                          padding: '9px 12px', textAlign: 'left', fontSize: '0.75rem', fontWeight: 700,
                           textTransform: 'uppercase', letterSpacing: '0.06em',
                           color: 'rgba(255,255,255,0.7)', position: 'sticky', left: 0,
                           background: 'var(--accent-dark)', zIndex: 1, whiteSpace: 'nowrap',
                         }}>Drop \ Width</th>
                         {GRID_BLIND_WIDTHS.map(w => (
                           <th key={w} style={{
-                            padding: '9px 8px', textAlign: 'right', fontSize: 12, fontWeight: 700,
+                            padding: '9px 8px', textAlign: 'right', fontSize: '0.75rem', fontWeight: 700,
                             color: 'rgba(255,255,255,0.85)', whiteSpace: 'nowrap',
                           }}>{w}</th>
                         ))}
@@ -603,19 +603,19 @@ export default function ProductDetail({
                       {blindGrid.map((row, ri) => (
                         <tr key={row.drop} style={{ background: 'var(--row)' }}>
                           <td style={{
-                            padding: '8px 12px', fontSize: 12, fontWeight: 700,
+                            padding: '8px 12px', fontSize: '0.75rem', fontWeight: 700,
                             borderTop: '1px solid var(--warm-200)', whiteSpace: 'nowrap',
                             position: 'sticky', left: 0, zIndex: 1,
                             background: 'var(--row)',
                           }}>{row.drop}</td>
                           {row.cells.map(cell => (
                             <td key={cell.width} style={{
-                              padding: '8px 8px', textAlign: 'right', fontSize: 12,
+                              padding: '8px 8px', textAlign: 'right', fontSize: '0.75rem',
                               borderTop: '1px solid var(--warm-200)', whiteSpace: 'nowrap',
                             }}>
                               ${fmt(cell.cost)}
                               <div style={{
-                                fontSize: 12,
+                                fontSize: '0.75rem',
                                 color: !cell.priced ? 'var(--warm-300)'
                                   : cell.gp < 0 ? 'var(--danger)' : 'var(--accent-dark)',
                                 fontWeight: cell.priced ? 700 : 400,
@@ -632,7 +632,7 @@ export default function ProductDetail({
                   </table>
                 </div>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--warning)', marginBottom: 24, lineHeight: 1.6 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warning)', marginBottom: 24, lineHeight: 1.6 }}>
                 {!gridCategory && gridFabric
                   ? 'No sell prices: tag this fabric with a category in the component library, and load that category’s price list in Setup → Fabric categories.'
                   : ''}
@@ -662,7 +662,7 @@ export default function ProductDetail({
                     <thead>
                       <tr style={{ background: 'var(--accent-dark)' }}>
                         <th style={{
-                          padding: '10px 14px', textAlign: 'left', fontSize: 12,
+                          padding: '10px 14px', textAlign: 'left', fontSize: '0.75rem',
                           fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em',
                           color: 'rgba(255,255,255,0.7)', whiteSpace: 'nowrap',
                           position: 'sticky', left: 0, background: 'var(--accent-dark)', zIndex: 1,
@@ -671,7 +671,7 @@ export default function ProductDetail({
                         </th>
                         {gridCosts.map(({ width }) => (
                           <th key={width} style={{
-                            padding: '10px 10px', textAlign: 'right', fontSize: 12,
+                            padding: '10px 10px', textAlign: 'right', fontSize: '0.75rem',
                             fontWeight: 700, color: 'rgba(255,255,255,0.85)', whiteSpace: 'nowrap',
                           }}>
                             {width.toLocaleString()}
@@ -682,7 +682,7 @@ export default function ProductDetail({
                     <tbody>
                       <tr>
                         <td style={{
-                          padding: '12px 14px', fontSize: 12, fontWeight: 700,
+                          padding: '12px 14px', fontSize: '0.75rem', fontWeight: 700,
                           textTransform: 'uppercase', letterSpacing: '0.06em',
                           color: 'var(--warm-300)', whiteSpace: 'nowrap',
                           position: 'sticky', left: 0, background: '#fff',
@@ -693,7 +693,7 @@ export default function ProductDetail({
                         {gridCosts.map(({ width, cost }) => (
                           <td key={width} style={{
                             padding: '12px 10px', textAlign: 'right',
-                            fontSize: 14, fontWeight: 600, color: 'var(--ink)',
+                            fontSize: '0.875rem', fontWeight: 600, color: 'var(--ink)',
                             borderLeft: '1px solid var(--warm-100)',
                             whiteSpace: 'nowrap',
                           }}>
@@ -754,7 +754,7 @@ export default function ProductDetail({
             <div className="modal-header">
               <div>
                 <div className="modal-title">Component Breakdown</div>
-                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>{product.name}</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>{product.name}</div>
               </div>
               <button aria-label="Close" onClick={() => setShowBreakdown(false)}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
@@ -762,12 +762,12 @@ export default function ProductDetail({
               </button>
             </div>
             <div style={{ overflowX: 'auto', maxHeight: '70vh', overflowY: 'auto' }}>
-              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 900, fontSize: 12 }}>
+              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 900, fontSize: '0.75rem' }}>
                 <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                   {/* Width header row */}
                   <tr style={{ background: 'var(--accent-dark)' }}>
                     <th style={{
-                      padding: '10px 12px', textAlign: 'left', fontSize: 12,
+                      padding: '10px 12px', textAlign: 'left', fontSize: '0.75rem',
                       fontWeight: 700, color: 'rgba(255,255,255,0.7)',
                       position: 'sticky', left: 0, background: 'var(--accent-dark)',
                       minWidth: 140, whiteSpace: 'nowrap',
@@ -776,7 +776,7 @@ export default function ProductDetail({
                     </th>
                     {GRID_WIDTHS.map(w => (
                       <th key={w} style={{
-                        padding: '10px 8px', textAlign: 'right', fontSize: 12,
+                        padding: '10px 8px', textAlign: 'right', fontSize: '0.75rem',
                         fontWeight: 700, color: 'rgba(255,255,255,0.85)',
                         whiteSpace: 'nowrap', minWidth: 72,
                       }}>
@@ -799,8 +799,8 @@ export default function ProductDetail({
                           background: pcIdx % 2 === 0 ? 'var(--warm-100)' : '#fff',
                           borderRight: '1px solid var(--warm-200)',
                         }}>
-                          <div style={{ fontWeight: 600, fontSize: 12 }}>{pc.component?.name}</div>
-                          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.75rem' }}>{pc.component?.name}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 1 }}>
                             ${unitCost.toFixed(4)}/{pc.component?.unit}
                             {pc.colour_variant ? ` · ${pc.colour_variant.name}` : ''}
                           </div>
@@ -816,11 +816,11 @@ export default function ProductDetail({
                             }}>
                               <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{fmtQty(qty)}</div>
                               {label && (
-                                <div style={{ fontSize: 12, color: 'var(--accent-dark)', fontWeight: 600, marginTop: 1 }}>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--accent-dark)', fontWeight: 600, marginTop: 1 }}>
                                   {label}
                                 </div>
                               )}
-                              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 1 }}>
                                 ${fmt(lineCost)}
                               </div>
                             </td>
@@ -832,7 +832,7 @@ export default function ProductDetail({
                   {/* Total row */}
                   <tr style={{ background: 'var(--accent-bg)', borderTop: '2px solid var(--accent)' }}>
                     <td style={{
-                      padding: '10px 12px', fontWeight: 700, fontSize: 13,
+                      padding: '10px 12px', fontWeight: 700, fontSize: '0.8125rem',
                       color: 'var(--accent-dark)',
                       position: 'sticky', left: 0, background: 'var(--accent-bg)',
                       borderRight: '1px solid var(--warm-200)',
@@ -842,8 +842,8 @@ export default function ProductDetail({
                     {GRID_WIDTHS.map(w => (
                       <td key={w} style={{
                         padding: '10px 8px', textAlign: 'right',
-                        fontWeight: 700, fontSize: 13, color: 'var(--accent-dark)',
-                        borderLeft: '1px solid #c8e89a',
+                        fontWeight: 700, fontSize: '0.8125rem', color: 'var(--accent-dark)',
+                        borderLeft: '1px solid var(--accent-border)',
                       }}>
                         ${fmt(calcCostAtWidth(productComponents, w))}
                       </td>

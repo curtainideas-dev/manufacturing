@@ -47,12 +47,12 @@ export default function CompanyDetailsAdmin({
   return (
     <>
       <div className="header">
-        <div className="header-title" style={{ fontSize: 15 }}>Company Details</div>
+        <div className="header-title" style={{ fontSize: '0.9375rem' }}>Company Details</div>
       </div>
 
       <div className="scroll-area">
         <div style={{ padding: 16 }}>
-          <div style={{ fontSize: 12.5, color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', marginBottom: 14, lineHeight: 1.5 }}>
             Used on documents that go outside the business. Today that is the purchase order
             PDF — the letterhead at the top and the delivery address a supplier ships to.
             Anything left blank is simply left off.
@@ -66,7 +66,7 @@ export default function CompanyDetailsAdmin({
                   placeholder={f.placeholder}
                   onChange={e => set(f.key, e.target.value)} />
                 {f.hint && (
-                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>{f.hint}</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>{f.hint}</div>
                 )}
               </div>
             ))}
@@ -78,7 +78,7 @@ export default function CompanyDetailsAdmin({
                 placeholder={'123 Example Street\nSuburb VIC 3000'}
                 onChange={e => set('address', e.target.value)}
                 style={{ resize: 'vertical', fontFamily: 'inherit' }} />
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
                 Line breaks are kept and printed as typed.
               </div>
             </div>
@@ -92,10 +92,10 @@ export default function CompanyDetailsAdmin({
 
           <div className="divider" />
 
-          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
             Delivery addresses
           </div>
-          <div style={{ fontSize: 12.5, color: 'var(--warm-300)', marginBottom: 12, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', marginBottom: 12, lineHeight: 1.5 }}>
             The places suppliers deliver to. Each order picks one, so a delivery to
             the warehouse does not mean editing the business and putting it back.
             Orders that pick nothing use the default.
@@ -105,7 +105,7 @@ export default function CompanyDetailsAdmin({
             <div style={{
               background: 'var(--warning-bg)', borderLeft: '3px solid var(--warning)',
               borderRadius: 'var(--radius-sm)', padding: '11px 13px',
-              fontSize: 12.5, color: 'var(--warning)', marginBottom: 16,
+              fontSize: '0.7813rem', color: 'var(--warning)', marginBottom: 16,
             }}>
               The <strong>company_addresses</strong> table doesn&apos;t exist yet — run
               <strong> supabase_po_delivery_pickup.sql</strong> to switch this on. Until
@@ -116,14 +116,14 @@ export default function CompanyDetailsAdmin({
               <div className="card" style={{ marginBottom: 12 }}>
                 {list.length === 0 ? (
                   <div className="empty-state" style={{ padding: '24px 20px' }}>
-                    <div className="empty-icon" style={{ fontSize: 30 }}>📍</div>
+                    <div className="empty-icon" style={{ fontSize: '1.875rem' }}>📍</div>
                     <div className="empty-desc">
                       No addresses yet — orders deliver to the postal address above.
                     </div>
                   </div>
                 ) : list.map(a => (
                   <div key={a.id} className="component-item" {...clickable(() => onEditAddress(a))}>
-                    <div className="component-avatar" style={{ fontSize: 16 }}>📍</div>
+                    <div className="component-avatar" style={{ fontSize: '1rem' }}>📍</div>
                     <div className="component-info">
                       <div className="component-name">
                         {a.label}

@@ -46,7 +46,7 @@ export default function NewJobModal({ open, onClose, onCreate, creating }) {
               <label className="field-label">Customer</label>
               <input className="field-input" autoFocus value={form.customer_name}
                 onChange={e => set('customer_name', e.target.value)} placeholder="Johnson Residence"
-                style={tried && !form.customer_name.trim() ? { outline: '1.5px solid #fca5a5' } : undefined} />
+                style={tried && !form.customer_name.trim() ? { outline: '1.5px solid var(--danger-border)' } : undefined} />
             </div>
             <div className="field">
               <label className="field-label">Job no.</label>
@@ -61,7 +61,7 @@ export default function NewJobModal({ open, onClose, onCreate, creating }) {
               {[['track', '📏 Tracks'], ['blind', '🪟 Blinds']].map(([v, label]) => (
                 <button key={v} type="button" onClick={() => set('product_type', v)}
                   className={`btn ${form.product_type === v ? 'btn-primary' : 'btn-secondary'}`}
-                  style={{ flex: 1, ...(tried && !form.product_type ? { outline: '1.5px solid #fca5a5' } : {}) }}>
+                  style={{ flex: 1, ...(tried && !form.product_type ? { outline: '1.5px solid var(--danger-border)' } : {}) }}>
                   {label}
                 </button>
               ))}
@@ -78,7 +78,7 @@ export default function NewJobModal({ open, onClose, onCreate, creating }) {
           </div>
 
           {tried && missing.length > 0 && (
-            <div style={{ fontSize: 12.5, color: 'var(--danger)', marginTop: 10 }}>
+            <div style={{ fontSize: '0.7813rem', color: 'var(--danger)', marginTop: 10 }}>
               Add the {missing.join(' and ')} first.
             </div>
           )}

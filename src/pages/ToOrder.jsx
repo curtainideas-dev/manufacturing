@@ -37,7 +37,7 @@ export default function ToOrder({ items = [], suppliers = [], purchaseOrders = [
       </div>
       <div className="scroll-area">
         <div style={{ padding: 16 }}>
-          <div style={{ fontSize: 13, color: 'var(--warm-300)', marginBottom: 14, display: 'flex', alignItems: 'center' }}>
+          <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)', marginBottom: 14, display: 'flex', alignItems: 'center' }}>
             {items.length} part{items.length !== 1 ? 's' : ''} at or below minimum
             <InfoTip>
               A part shows here when it has a minimum set on the stock page and what's on the shelf is at
@@ -61,8 +61,8 @@ export default function ToOrder({ items = [], suppliers = [], purchaseOrders = [
               <div key={g.id} className="card" style={{ marginBottom: 16, background: '#fff' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: 'var(--warm-100)' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>{g.supplier?.name || 'No supplier set'}</div>
-                    <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{g.supplier?.name || 'No supplier set'}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                       {!g.supplier ? 'Set a supplier on these parts to order them.'
                         : draft ? <>Adds to draft <button className="link-btn" onClick={() => onOpenPO(draft)}>{poDisplayNumber(draft)}</button></>
                         : 'Starts a new draft order'}
@@ -97,14 +97,14 @@ export default function ToOrder({ items = [], suppliers = [], purchaseOrders = [
                             aria-label={`Order ${it.component.name}`} style={{ width: 16, height: 16 }} />
                         </td>
                         <td>
-                          <div style={{ fontSize: 13, fontWeight: 600 }}>{it.component.name}</div>
-                          {it.colour_variant?.name && <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>{it.colour_variant.name}</div>}
+                          <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>{it.component.name}</div>
+                          {it.colour_variant?.name && <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>{it.colour_variant.name}</div>}
                         </td>
-                        <td style={{ textAlign: 'right', fontSize: 13, fontWeight: 700, color: it.onHand < 0 ? 'var(--danger)' : 'var(--warning)' }}>
+                        <td style={{ textAlign: 'right', fontSize: '0.8125rem', fontWeight: 700, color: it.onHand < 0 ? 'var(--danger)' : 'var(--warning)' }}>
                           {it.onHand}
                         </td>
-                        <td style={{ textAlign: 'right', fontSize: 13, color: 'var(--warm-300)' }}>{it.minimum}</td>
-                        <td style={{ fontSize: 12 }}>
+                        <td style={{ textAlign: 'right', fontSize: '0.8125rem', color: 'var(--warm-300)' }}>{it.minimum}</td>
+                        <td style={{ fontSize: '0.75rem' }}>
                           {it.orders.length === 0 ? <span style={{ color: 'var(--warm-200)' }}>—</span>
                             : it.orders.map(o => (
                               <div key={o.po.id}>
@@ -116,10 +116,10 @@ export default function ToOrder({ items = [], suppliers = [], purchaseOrders = [
                         <td>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <input className="field-input" type="number" min="0" step="1"
-                              style={{ padding: '5px 8px', fontSize: 13, width: 70, textAlign: 'right' }}
+                              style={{ padding: '5px 8px', fontSize: '0.8125rem', width: 70, textAlign: 'right' }}
                               value={qtyOf(it)} disabled={!g.supplier}
                               onChange={e => setQty(q => ({ ...q, [it.key]: e.target.value }))} />
-                            <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>{it.orderUnit}</span>
+                            <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>{it.orderUnit}</span>
                           </div>
                         </td>
                       </tr>

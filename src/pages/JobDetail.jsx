@@ -1,5 +1,8 @@
 import { useState, useMemo, useRef, Fragment } from 'react'
-import { ChevronLeftIcon, ChevronRightIcon, TrashIcon, GripIcon, CopyIcon } from '../components/Icons'
+import {
+  ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, TrashIcon, GripIcon, CopyIcon,
+  ScissorsIcon, PrinterIcon, PackageDownIcon, FileIcon, LayersIcon, TagIcon, InboxIcon,
+} from '../components/Icons'
 import { buildWindowBOM, calcJobSummary, applyFabricNesting, missingAnswers, fabricSelectionFor, substitutionsFor, buildJobExtraLines, jobProductType, jobLabourHours, fmtHours, fmt, fmtQty } from '../lib/bomEngine'
 import { describeCombo } from '../lib/pricingCombos'
 import { STAGES, MOVES, stageOf, stageIndex, isEditableStage, isProductionStage } from '../lib/jobStages'
@@ -12,6 +15,7 @@ import { exportCutSheetPDF, fabricCutGroups } from '../lib/exportCutSheet'
 import { fabricPlanKey } from '../lib/fabricEngine'
 import { exportPackagingLabels, exportTrackLabels, exportPartsLabels } from '../lib/exportLabels'
 import PartsListModal from '../components/PartsListModal'
+import Menu from '../components/Menu'
 import DraftInput from '../components/DraftInput'
 import InfoTip from '../components/InfoTip'
 import SwapComponentModal from '../components/SwapComponentModal'
@@ -65,7 +69,7 @@ const FabricRollChoice = ({ rolls = [], choice = {}, onChange, frozen = false })
   const orderAll = choice.source === 'order'
 
   const pill = (active) => ({
-    padding: '4px 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer', borderRadius: 6,
+    padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', borderRadius: 6,
     border: `1.5px solid ${active ? 'var(--accent)' : 'var(--warm-200)'}`,
     background: active ? '#fff' : 'var(--warm-100)',
     color: active ? 'var(--accent-dark)' : 'var(--ink)',
@@ -74,7 +78,7 @@ const FabricRollChoice = ({ rolls = [], choice = {}, onChange, frozen = false })
   return (
     <div style={{
       padding: '10px 16px 12px 28px', borderBottom: '1px solid var(--warm-100)',
-      background: '#fcfcfa', fontSize: 12, color: 'var(--warm-300)',
+      background: '#fcfcfa', fontSize: '0.75rem', color: 'var(--warm-300)',
     }}>
       {stock.map(r => (
         <div key={r.rollKey} style={{ marginBottom: 4 }}>
@@ -108,7 +112,7 @@ const FabricRollChoice = ({ rolls = [], choice = {}, onChange, frozen = false })
         {options.length > 0 && (
           <select
             className="field-input"
-            style={{ width: 'auto', fontSize: 12, padding: '4px 8px', marginLeft: 4 }}
+            style={{ width: 'auto', fontSize: '0.75rem', padding: '4px 8px', marginLeft: 4 }}
             value={choice.width ?? ''}
             onChange={e => onChange({ width: e.target.value ? Number(e.target.value) : null })}>
             <option value="">
@@ -127,7 +131,7 @@ const FabricRollChoice = ({ rolls = [], choice = {}, onChange, frozen = false })
       </div>
 
       {frozen && (
-        <div style={{ marginTop: 6, fontSize: 12 }}>
+        <div style={{ marginTop: 6, fontSize: '0.75rem' }}>
           This job's cost was fixed when it was checked. Changes here alter the cut sheet and
           fabric summary, not the cost.
         </div>
@@ -478,106 +482,13 @@ export default function JobDetail({
     colour_variant: sub?.colour_variant || null,
   })), [jobSubs, allComponents])
 
-  return (
+  // Where the job is, what it is worth, and the step forward. On a laptop it
+  // sits in a rail beside the windows, so the work starts at the top.
+  const rail = (
     <>
-      <div className="header">
-        <button className="header-back" onClick={onBack}>
-          <ChevronLeftIcon size={18} /> Jobs
-        </button>
-        <div className="header-title" style={{ fontSize: 15 }}>
-          {job.customer_name || 'Untitled Job'}
-        </div>
-        <div className="header-actions">
-          {/* Export button — always visible when there are windows */}
-          {hasWindows && (
-            <button
-              onClick={() => handleExport('workshop')}
-              disabled={!!exporting}
-              title="Download the workshop pack: the cut sheet and the customer's PO"
-              style={{
-                padding: '6px 12px', fontSize: 13, fontWeight: 600,
-                background: 'rgba(255,255,255,0.15)', color: '#fff',
-                border: '1px solid rgba(255,255,255,0.3)',
-                borderRadius: 8, cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 6,
-                opacity: exporting ? 0.6 : 1,
-              }}
-            >
-              <DownloadIcon />
-              {exporting === 'workshop' ? 'Generating…' : 'Workshop pack'}
-            </button>
-          )}
-          {/* Cut sheet — what the saw and the cutting table need. Available
-              from Received on, since it's read-only and gets checked against
-              the order before anything is actually cut. */}
-          {hasWindows && (
-            <button
-              onClick={handleCutSheet}
-              disabled={cutting}
-              title="Print cut sheet — final cut lengths and fabric sizes per window"
-              style={{
-                padding: '6px 12px', fontSize: 13, fontWeight: 600,
-                background: 'rgba(255,255,255,0.15)', color: '#fff',
-                border: '1px solid rgba(255,255,255,0.3)',
-                borderRadius: 8, cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 6,
-                opacity: cutting ? 0.6 : 1,
-              }}>
-              ✂️ {cutting ? 'Generating…' : 'Cut Sheet'}
-            </button>
-          )}
-
-          {/* Puts the job's fabric on a draft purchase order — each fabric at
-              the width and metres the cut sheet says to order. Only shown
-              when there is fabric to buy; a job cut from stock has none. */}
-          {fabricToOrder.length > 0 && (
-            <button
-              onClick={handleOrderFabric}
-              disabled={ordering}
-              title="Raise a draft purchase order for the fabric this job needs to buy"
-              style={{
-                padding: '6px 12px', fontSize: 13, fontWeight: 600,
-                background: 'rgba(255,255,255,0.15)',
-                color: '#fff', border: '1px solid rgba(255,255,255,0.3)',
-                borderRadius: 8, cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 6,
-                opacity: ordering ? 0.6 : 1,
-              }}>
-              🧵 {ordering ? 'Ordering…' : 'Order Fabric'}
-            </button>
-          )}
-
-          {/* Cutting is done in bulk, so the leftovers come back after the
-              deduction, not with it. Stays up until someone answers it —
-              an offcut never entered is a bar the next plan can't use. */}
-          {pendingOffcutCount > 0 && (
-            <button onClick={onRecordOffcuts} style={{
-              padding: '6px 12px', fontSize: 13, fontWeight: 700,
-              background: '#fff', color: 'var(--accent-dark)',
-              border: '1px solid #fff',
-              borderRadius: 8, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
-              ✂️ Record Offcuts ({pendingOffcutCount})
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="tab-bar">
-        <button className={`tab-btn ${tab === 'windows' ? 'active' : ''}`} onClick={() => setTab('windows')}>
-          Windows ({(job.windows || []).length})
-        </button>
-        <button className={`tab-btn ${tab === 'bom' ? 'active' : ''}`} onClick={() => setTab('bom')}>
-          BOM Summary
-        </button>
-      </div>
-
-      <div className="scroll-area">
-        <div style={{ padding: 16 }}>
-
           {/* Where the job is, and the one step forward or back from here. */}
-          <div className="card card-body" style={{ marginBottom: 16 }}>
+          <div className="card card-body">
+            <div className="rail-title">Stage</div>
             <div className="stage-bar">
               {STAGES.map((s, i) => {
                 // The last time the job reached this stage, for stages it has
@@ -610,7 +521,7 @@ export default function JobDetail({
               </details>
             )}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <div style={{ flex: 1, minWidth: 180, fontSize: 12.5, color: blocked ? 'var(--warning)' : 'var(--warm-300)' }}>
+              <div style={{ flexBasis: '100%', fontSize: 'var(--text-sm)', color: blocked ? 'var(--warning)' : 'var(--warm-300)' }}>
                 {blocked || (checking ? 'All windows checked. Prices freeze at the next step.' : '')}
               </div>
               {moves.back && (
@@ -619,7 +530,7 @@ export default function JobDetail({
                 </button>
               )}
               {moves.next && (
-                <button className="btn btn-primary btn-sm" disabled={!!blocked} onClick={() => onMove(moves.next.to)}>
+                <button className="btn btn-primary btn-sm" style={{ flex: 1 }} disabled={!!blocked} onClick={() => onMove(moves.next.to)}>
                   {moves.next.label} →
                 </button>
               )}
@@ -627,61 +538,55 @@ export default function JobDetail({
           </div>
 
           {/* Job info */}
-          <div className="card card-body" style={{ marginBottom: 16 }}>
+          <div className="card card-body">
             {job.source === 'portal' && (
-              <div style={{
-                fontSize: 12.5, color: 'var(--accent-dark)', background: 'var(--accent-bg)',
-                border: '1px solid var(--warm-200)', borderRadius: 'var(--radius-sm)',
-                padding: '8px 12px', marginBottom: 14,
-              }}>
-                📥 Received via submission portal{job.submitted_by ? ` · ${job.submitted_by}` : ''}
+              <div className="notice notice-accent" style={{ marginBottom: 12 }}>
+                <InboxIcon size={15} /> Received via submission portal{job.submitted_by ? ` · ${job.submitted_by}` : ''}
               </div>
             )}
-            <div className="grid-2">
-              <div className="field" style={{ marginBottom: 0 }}>
-                <label className="field-label">Customer</label>
-                <DraftInput className="field-input" value={job.customer_name || ''} disabled={locked}
-                  onCommit={v => onUpdate({ customer_name: v })}
-                  placeholder="Customer name" />
-              </div>
+            <div className="field" style={{ marginBottom: 10 }}>
+              <label className="field-label">Customer</label>
+              <DraftInput className="field-input" value={job.customer_name || ''} disabled={locked}
+                onCommit={v => onUpdate({ customer_name: v })}
+                placeholder="Customer name" />
+            </div>
+            <div className="grid-2" style={{ gap: 10 }}>
               <div className="field" style={{ marginBottom: 0 }}>
                 <label className="field-label">Job No.</label>
                 <DraftInput className="field-input" value={job.job_number || ''} disabled={isCompleted}
                   onCommit={v => onUpdate({ job_number: v })}
                   placeholder="e.g. 2024-081" />
               </div>
-            </div>
-
-            {/* What the customer is paying, from their PO, against what it costs. */}
-            <div className="grid-2" style={{ marginTop: 12 }}>
+              {/* What the customer is paying, from their PO, against what it costs. */}
               <div className="field" style={{ marginBottom: 0 }}>
                 <label className="field-label">
-                  Sell price ($)
+                  Sell ($)
                   <InfoTip>The total from the customer's PO, excluding GST. Only used to show the margin.</InfoTip>
                 </label>
                 <DraftInput className="field-input" type="number" step="0.01" min="0"
-                  value={job.sell_price ?? ''} placeholder="From the customer's PO"
+                  value={job.sell_price ?? ''} placeholder="From PO"
                   parse={v => v === '' ? null : Number(v)}
                   onCommit={v => onUpdate({ sell_price: v })} />
               </div>
-              <div style={{ display: 'flex', gap: 18, alignItems: 'flex-end', paddingBottom: 6 }}>
-                <div>
-                  <div className="field-label" style={{ marginBottom: 2 }}>Cost{job.locked_total != null ? ' (frozen)' : ''}</div>
-                  <div style={{ fontSize: 17, fontWeight: 700 }}>${fmt(costBasis)}</div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 14 }}>
+              <div>
+                <div className="stat-label">Cost{job.locked_total != null ? ' 🔒' : ''}</div>
+                <div className="stat-value" title={job.locked_total != null ? 'Frozen at Ready to make' : undefined}>${fmt(costBasis)}</div>
+              </div>
+              <div>
+                <div className="stat-label">Margin</div>
+                <div className={`stat-value${marginPct == null ? ' muted' : marginPct < 0 ? ' bad' : ' good'}`}>
+                  {marginPct == null ? '—' : `${marginPct.toFixed(0)}%`}
                 </div>
-                <div>
-                  <div className="field-label" style={{ marginBottom: 2 }}>Margin</div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: marginPct == null ? 'var(--warm-300)' : marginPct < 0 ? 'var(--danger)' : 'var(--accent-dark)' }}>
-                    {marginPct == null ? '—' : `${marginPct.toFixed(0)}%`}
-                  </div>
-                </div>
-                <div title={labour.lines.length > 1
-                  ? labour.lines.map(l => `${l.name}: ${fmtHours(l.hours)}`).join('\n')
-                  : 'Labour hours budgeted from the labour lines in the BOM'}>
-                  <div className="field-label" style={{ marginBottom: 2 }}>Labour</div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: labour.lines.length ? 'var(--ink)' : 'var(--warm-300)' }}>
-                    {labour.lines.length ? fmtHours(labour.total) : '—'}
-                  </div>
+              </div>
+              <div title={labour.lines.length > 1
+                ? labour.lines.map(l => `${l.name}: ${fmtHours(l.hours)}`).join('\n')
+                : 'Labour hours budgeted from the labour lines in the BOM'}>
+                <div className="stat-label">Labour</div>
+                <div className={`stat-value${labour.lines.length ? '' : ' muted'}`}>
+                  {labour.lines.length ? fmtHours(labour.total) : '—'}
                 </div>
               </div>
             </div>
@@ -696,34 +601,133 @@ export default function JobDetail({
               onChange={handlePOFile}
             />
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ fontSize: 22 }}>📄</div>
+              <FileIcon size={20} style={{ color: 'var(--warm-300)', flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="field-label" style={{ marginBottom: 2 }}>Customer PO</div>
+                <div className="stat-label">Customer PO</div>
                 {job.po_pdf_url ? (
                   <a href={job.po_pdf_url} target="_blank" rel="noopener noreferrer"
-                    style={{ fontSize: 14, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none',
+                    style={{ fontSize: 'var(--text-base)', color: 'var(--blue)', fontWeight: 600, textDecoration: 'none',
                       overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
                     {job.po_pdf_name || 'View PO PDF'}
                   </a>
                 ) : (
-                  <div style={{ fontSize: 13, color: 'var(--warm-300)' }}>No PO attached</div>
+                  <div style={{ fontSize: 'var(--text-sm)', color: 'var(--warm-300)' }}>No PO attached</div>
                 )}
               </div>
               {isReceived && (
-                <button
+                <button className="btn btn-secondary btn-sm"
                   onClick={() => poFileRef.current?.click()}
-                  disabled={poUploading}
-                  style={{
-                    padding: '6px 12px', fontSize: 13, fontWeight: 600,
-                    background: 'var(--warm-100)', color: 'var(--ink)',
-                    border: '1px solid var(--warm-200)', borderRadius: 8, cursor: 'pointer',
-                    flexShrink: 0, opacity: poUploading ? 0.6 : 1,
-                  }}>
+                  disabled={poUploading}>
                   {poUploading ? 'Uploading…' : job.po_pdf_url ? 'Replace' : 'Attach PDF'}
                 </button>
               )}
             </div>
           </div>
+
+      {!isCompleted && (
+        <div style={{ textAlign: 'center' }}>
+          <button className="link-danger" onClick={onDelete}>
+            <TrashIcon size={14} /> Delete job
+          </button>
+        </div>
+      )}
+    </>
+  )
+
+  return (
+    <>
+      <div className="header">
+        <button className="header-back" onClick={onBack}>
+          <ChevronLeftIcon size={18} /> Jobs
+        </button>
+        <div className="header-title">
+          {job.customer_name || 'Untitled Job'}
+        </div>
+        <div className="header-actions">
+          {/* Cutting is done in bulk, so the leftovers come back after the
+              deduction, not with it. Stays up until someone answers it —
+              an offcut never entered is a bar the next plan can't use. The
+              one solid button up here, because it is the one that waits on
+              someone. */}
+          {pendingOffcutCount > 0 && (
+            <button className="btn btn-sm btn-on-dark solid" onClick={onRecordOffcuts}>
+              <ScissorsIcon size={15} /> Record offcuts ({pendingOffcutCount})
+            </button>
+          )}
+
+          {/* Everything the job prints or orders, in one place. */}
+          {hasWindows && (
+            <Menu label={<>
+                <PrinterIcon size={15} />
+                {exporting || cutting || ordering || labeling ? 'Working…' : 'Print & order'}
+                <ChevronDownIcon size={14} />
+              </>}>
+                <button className="menu-item" role="menuitem" disabled={!!exporting} onClick={() => handleExport('workshop')}
+                  title="The cut sheet and the customer's PO">
+                  <PackageDownIcon size={16} /> Workshop pack
+                </button>
+                {/* Read-only and checked against the order before anything is cut. */}
+                <button className="menu-item" role="menuitem" disabled={cutting} onClick={handleCutSheet}
+                  title="Final cut lengths and fabric sizes per window">
+                  <ScissorsIcon size={16} /> Cut sheet
+                </button>
+                <button className="menu-item" role="menuitem" disabled={!!exporting} onClick={() => handleExport('bom')}>
+                  <FileIcon size={16} /> BOM PDF
+                </button>
+                {/* Only when there is fabric to buy; a job cut from stock has none. */}
+                {fabricToOrder.length > 0 && (
+                  <>
+                    <div className="menu-sep" />
+                    <button className="menu-item" role="menuitem" disabled={ordering} onClick={handleOrderFabric}
+                      title="Raise a draft purchase order for the fabric this job needs to buy">
+                      <LayersIcon size={16} /> Order fabric
+                    </button>
+                  </>
+                )}
+                {isInProgress && (
+                  <>
+                    <div className="menu-sep" />
+                    <div className="menu-head">Labels</div>
+                    <button className="menu-item" role="menuitem" onClick={handlePackagingLabels} disabled={!!labeling}
+                      title={isBlindJob
+                        ? 'Packing label (62×40mm) — size, fabric, base bar, control side and roll direction'
+                        : 'Packing label (62×40mm), one per track'}>
+                      <TagIcon size={16} /> Packing labels
+                    </button>
+                    {/* Tracks only. The blind version of this sticker would go
+                        on the tube, under the rolled fabric, and that is enough
+                        to cone the blind — so it isn't offered rather than
+                        being offered and regretted. */}
+                    {!isBlindJob && (
+                      <button className="menu-item" role="menuitem" onClick={handleTrackLabels} disabled={!!labeling}
+                        title="Product label (62×15mm), one per track">
+                        <TagIcon size={16} /> Product labels
+                      </button>
+                    )}
+                    <button className="menu-item" role="menuitem" onClick={() => setPartsOpen(true)} disabled={!!labeling}
+                      title="Parts-list label (62×40mm) — pick parts + quantities">
+                      <TagIcon size={16} /> Parts labels…
+                    </button>
+                  </>
+                )}
+            </Menu>
+          )}
+        </div>
+      </div>
+
+      <div className="tab-bar">
+        <button className={`tab-btn ${tab === 'windows' ? 'active' : ''}`} onClick={() => setTab('windows')}>
+          Windows ({(job.windows || []).length})
+        </button>
+        <button className={`tab-btn ${tab === 'bom' ? 'active' : ''}`} onClick={() => setTab('bom')}>
+          BOM Summary
+        </button>
+      </div>
+
+      <div className="scroll-area">
+        <div style={{ padding: 16 }}>
+          <div className="split">
+          <div className="split-main">
 
           {/* ---- WINDOWS TAB ---- */}
           {tab === 'windows' && (
@@ -748,8 +752,8 @@ export default function JobDetail({
               <div className="card" style={{ marginBottom: 12 }} ref={listRef}>
                 {windowsWithBOM.length === 0 ? (
                   <div className="empty-state" style={{ padding: '28px 20px' }}>
-                    <div className="empty-icon" style={{ fontSize: 32 }}>🪟</div>
-                    <div className="empty-title" style={{ fontSize: 17 }}>No windows yet</div>
+                    <div className="empty-icon" style={{ fontSize: '2rem' }}>🪟</div>
+                    <div className="empty-title" style={{ fontSize: '1.0625rem' }}>No windows yet</div>
                     <div className="empty-desc">Add windows to generate the BOM</div>
                   </div>
                 ) : windowsWithBOM.map((win, idx) => {
@@ -803,15 +807,11 @@ export default function JobDetail({
                           <GripIcon size={18} />
                         </div>
                       )}
-                      <div className="component-avatar">🔩</div>
                       <div className="component-info">
                         <div className="component-name">
                           {win.label || `Window ${idx + 1}`}
                           {missing.length > 0 && (
-                            <span style={{
-                              fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
-                              borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)',
-                            }}>incomplete</span>
+                            <span className="tag tag-red" style={{ marginLeft: 6 }}>incomplete</span>
                           )}
                         </div>
                         <div className="component-sub">
@@ -819,19 +819,9 @@ export default function JobDetail({
                           {missing.length > 0 && ` · needs ${missing.join(', ')}`}
                         </div>
                         {(optionTags.length > 0 || carrierTags.length > 0) && (
-                          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 5 }}>
-                            {optionTags.map((t, i) => (
-                              <span key={`o${i}`} style={{
-                                fontSize: 12, fontWeight: 700, padding: '1px 6px',
-                                borderRadius: 4, background: 'var(--accent-bg)', color: 'var(--accent-dark)',
-                              }}>{t}</span>
-                            ))}
-                            {carrierTags.map((t, i) => (
-                              <span key={`c${i}`} style={{
-                                fontSize: 12, fontWeight: 700, padding: '1px 6px',
-                                borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)',
-                              }}>{t}</span>
-                            ))}
+                          <div className="tags" style={{ marginTop: 5 }}>
+                            {optionTags.map((t, i) => <span key={`o${i}`} className="tag tag-green">{t}</span>)}
+                            {carrierTags.map((t, i) => <span key={`c${i}`} className="tag tag-blue">{t}</span>)}
                           </div>
                         )}
                       </div>
@@ -840,14 +830,9 @@ export default function JobDetail({
                         <div className="component-unit">{win.bom.length} components</div>
                       </div>
                       {isReceived && (
-                        <button
+                        <button className="icon-btn"
                           onClick={e => { e.stopPropagation(); onDuplicateWindow(idx) }}
-                          title="Duplicate this window"
-                          style={{
-                            background: 'none', border: '1px solid var(--warm-200)', borderRadius: 7,
-                            padding: 6, cursor: 'pointer', color: 'var(--warm-300)', flexShrink: 0,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          }}>
+                          title="Duplicate this window" aria-label="Duplicate this window">
                           <CopyIcon />
                         </button>
                       )}
@@ -859,44 +844,6 @@ export default function JobDetail({
                 })}
               </div>
               )}
-
-              {isInProgress && hasWindows && (
-                <div style={{ marginTop: 12 }}>
-                  <div className="section-title" style={{ padding: '0 2px 8px' }}>Print labels</div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button className="btn btn-secondary" style={{ flex: '1 1 30%' }}
-                      onClick={handlePackagingLabels} disabled={!!labeling}
-                      title={isBlindJob
-                        ? 'Packing label (62×40mm) — size, fabric, base bar, control side and roll direction'
-                        : 'Packing label (62×40mm), one per track'}>
-                      🏷️ {labeling === 'pack' ? '…' : 'Packing'}
-                    </button>
-                    {/* Tracks only. The blind version of this sticker would
-                        go on the tube, under the rolled fabric, and that is
-                        enough to cone the blind — so it isn't offered rather
-                        than being offered and regretted. */}
-                    {!isBlindJob && (
-                      <button className="btn btn-secondary" style={{ flex: '1 1 30%' }}
-                        onClick={handleTrackLabels} disabled={!!labeling} title="Product label (62×15mm), one per track">
-                        🏷️ {labeling === 'track' ? '…' : 'Product'}
-                      </button>
-                    )}
-                    <button className="btn btn-secondary" style={{ flex: '1 1 30%' }}
-                      onClick={() => setPartsOpen(true)} disabled={!!labeling} title="Parts-list label (62×40mm) — pick parts + quantities">
-                      🏷️ {labeling === 'parts' ? '…' : 'Parts'}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {!isCompleted && (
-                <>
-                  <div className="divider" />
-                  <button className="btn btn-danger btn-block" onClick={onDelete}>
-                    <TrashIcon size={15} /> Delete Job
-                  </button>
-                </>
-              )}
             </>
           )}
 
@@ -906,8 +853,8 @@ export default function JobDetail({
               {jobSummary.length === 0 ? (
                 <div className="card">
                   <div className="empty-state" style={{ padding: '28px 20px' }}>
-                    <div className="empty-icon" style={{ fontSize: 32 }}>📊</div>
-                    <div className="empty-title" style={{ fontSize: 17 }}>No BOM yet</div>
+                    <div className="empty-icon" style={{ fontSize: '2rem' }}>📊</div>
+                    <div className="empty-title" style={{ fontSize: '1.0625rem' }}>No BOM yet</div>
                     <div className="empty-desc">Add windows to generate the bill of materials</div>
                   </div>
                 </div>
@@ -919,10 +866,10 @@ export default function JobDetail({
                     marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
                   }}>
                     <div>
-                      <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>Total job cost</div>
-                      <div style={{ fontSize: 28, fontWeight: 700 }}>${fmt(jobTotal)}</div>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>Total job cost</div>
+                      <div style={{ fontSize: '1.75rem', fontWeight: 700 }}>${fmt(jobTotal)}</div>
                     </div>
-                    <div style={{ textAlign: 'right', opacity: 0.75, fontSize: 13 }}>
+                    <div style={{ textAlign: 'right', opacity: 0.75, fontSize: '0.8125rem' }}>
                       <div>{(job.windows || []).length} window{(job.windows||[]).length !== 1 ? 's' : ''} · {jobSummary.length} components</div>
                       {job.price_snapshot && <div style={{ marginTop: 2 }}>🔒 Prices frozen</div>}
                       {marginPct != null && <div style={{ marginTop: 2 }}>Margin {marginPct.toFixed(0)}% on ${fmt(sellPrice)}</div>}
@@ -932,7 +879,7 @@ export default function JobDetail({
                   {jobSwapList.length > 0 && (
                     <div className="card card-body" style={{ marginBottom: 16 }}>
                       <div style={{
-                        fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+                        fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
                         letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8,
                       }}>
                         Component swaps · whole job
@@ -942,7 +889,7 @@ export default function JobDetail({
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                           gap: 10, padding: '7px 0', borderTop: '1px solid var(--warm-100)',
                         }}>
-                          <div style={{ minWidth: 0, fontSize: 13 }}>
+                          <div style={{ minWidth: 0, fontSize: '0.8125rem' }}>
                             <span style={{ color: 'var(--warm-300)', textDecoration: 'line-through' }}>
                               {s.from?.name || 'Removed component'}
                             </span>
@@ -954,13 +901,13 @@ export default function JobDetail({
                           </div>
                           {isReceived && (
                             <button onClick={() => clearSwap(s.fromId)}
-                              style={{ fontSize: 12, color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, flexShrink: 0 }}>
+                              style={{ fontSize: '0.75rem', color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, flexShrink: 0 }}>
                               Revert
                             </button>
                           )}
                         </div>
                       ))}
-                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 8 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 8 }}>
                         Applies to every window, except any that has swapped the same part itself.
                       </div>
                     </div>
@@ -971,7 +918,7 @@ export default function JobDetail({
                       display: 'grid', gridTemplateColumns: '1fr 70px 65px 75px',
                       padding: '10px 16px', background: 'var(--warm-100)',
                       borderBottom: '1px solid var(--warm-200)',
-                      fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+                      fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
                       letterSpacing: '0.06em', color: 'var(--warm-300)'
                     }}>
                       <div>Component</div>
@@ -986,7 +933,7 @@ export default function JobDetail({
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                           padding: '8px 16px', background: 'var(--warm-100)',
                           borderBottom: '1px solid var(--warm-200)',
-                          fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+                          fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
                           letterSpacing: '0.06em', color: 'var(--warm-300)',
                         }}>
                           <span>{group.emoji} {group.title} ({group.rows.length})</span>
@@ -997,24 +944,24 @@ export default function JobDetail({
                           <div style={{
                             display: 'grid', gridTemplateColumns: '1fr 70px 65px 75px',
                             padding: '11px 16px', borderBottom: '1px solid var(--warm-100)',
-                            fontSize: 14, alignItems: 'center'
+                            fontSize: '0.875rem', alignItems: 'center'
                           }}>
                             <div>
                               <div style={{ fontWeight: 600 }}>
                                 {row.component.name}
                                 {row.substituted_from && (
                                   <span style={{
-                                    fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+                                    fontSize: '0.75rem', fontWeight: 700, marginLeft: 6, padding: '1px 6px',
                                     borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)',
                                   }}>swapped</span>
                                 )}
                               </div>
-                              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                                 {row.component.unit}
                                 {row.component.supplier_pn ? ` · ${row.component.supplier_pn}` : ''}
                               </div>
                               {row.substituted_from && (
-                                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                                   Recipe: {row.substituted_from.component?.name}
                                   {row.nativeWindows.length > 0 &&
                                     ` · also used as-is by ${row.nativeWindows.join(', ')}`}
@@ -1024,7 +971,7 @@ export default function JobDetail({
                                   isn't swapped from here. */}
                               {isReceived && row.component.order_type !== 'fabric' && (
                                 <button onClick={() => setSwapRow(row)}
-                                  style={{ fontSize: 12, color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
+                                  style={{ fontSize: '0.75rem', color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
                                   ⇄ {row.substituted_from ? 'Change swap' : 'Swap component'}
                                 </button>
                               )}
@@ -1032,10 +979,10 @@ export default function JobDetail({
                             <div style={{ textAlign: 'right' }}>
                               <div style={{ fontWeight: 500 }}>{fmtQty(row.total_qty)}</div>
                               {row.widthFormulaLabel && (
-                                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>{row.widthFormulaLabel}</div>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 1 }}>{row.widthFormulaLabel}</div>
                               )}
                             </div>
-                            <div style={{ textAlign: 'right', color: 'var(--warm-300)', fontSize: 13 }}>${fmt(row.unit_cost)}</div>
+                            <div style={{ textAlign: 'right', color: 'var(--warm-300)', fontSize: '0.8125rem' }}>${fmt(row.unit_cost)}</div>
                             <div style={{ textAlign: 'right', fontWeight: 600 }}>${fmt(row.total_cost)}</div>
                           </div>
                           {row.component.order_type === 'fabric' && (
@@ -1054,7 +1001,7 @@ export default function JobDetail({
                     <div style={{
                       display: 'grid', gridTemplateColumns: '1fr 70px 65px 75px',
                       padding: '12px 16px', background: 'var(--accent-bg)',
-                      fontSize: 14, fontWeight: 700
+                      fontSize: '0.875rem', fontWeight: 700
                     }}>
                       <div style={{ color: 'var(--accent-dark)' }}>Total</div>
                       <div /><div />
@@ -1075,7 +1022,7 @@ export default function JobDetail({
                      -------------------------------------------------------- */}
                   <div style={{ marginTop: 20 }}>
                     <div style={{
-                      fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+                      fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
                       letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8,
                     }}>
                       Job extras
@@ -1084,7 +1031,7 @@ export default function JobDetail({
                     {jobExtraLines.length === 0 ? (
                       <div style={{
                         background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-                        padding: '11px 13px', fontSize: 12.5, color: 'var(--warm-300)',
+                        padding: '11px 13px', fontSize: '0.7813rem', color: 'var(--warm-300)',
                       }}>
                         Nothing added. Parts for the job as a whole go here — anything for a
                         particular window belongs on that window instead.
@@ -1096,7 +1043,7 @@ export default function JobDetail({
                             style={{
                               display: 'grid', gridTemplateColumns: '1fr 70px 75px',
                               padding: '11px 16px', borderBottom: '1px solid var(--warm-100)',
-                              fontSize: 14, alignItems: 'center',
+                              fontSize: '0.875rem', alignItems: 'center',
                             }}>
                             <div>
                               <div style={{ fontWeight: 600 }}>
@@ -1105,18 +1052,18 @@ export default function JobDetail({
                                   <span style={{ color: 'var(--warm-300)', fontWeight: 400 }}> · {line.colour_variant.name}</span>
                                 )}
                               </div>
-                              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                                 {line.component?.unit}
                                 {line.display_pn ? ` · ${line.display_pn}` : ''}
                               </div>
                               {line.extra_note && (
-                                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, fontStyle: 'italic' }}>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2, fontStyle: 'italic' }}>
                                   {line.extra_note}
                                 </div>
                               )}
                               {isReceived && (
                                 <button onClick={() => handleRemoveJobExtra(line)}
-                                  style={{ fontSize: 12, color: 'var(--danger)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
+                                  style={{ fontSize: '0.75rem', color: 'var(--danger)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0, marginTop: 4 }}>
                                   Remove line
                                 </button>
                               )}
@@ -1146,6 +1093,9 @@ export default function JobDetail({
               )}
             </>
           )}
+          </div>
+          <aside className="split-rail" aria-label="Job status and details">{rail}</aside>
+          </div>
         </div>
       </div>
 

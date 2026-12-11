@@ -34,8 +34,8 @@ export default function WindowGrid({
   })
   const setFabric = (idx, win, fabric) => onUpdate(idx, { config: { ...(win.config || {}), fabric } })
 
-  const cellInput = { padding: '6px 8px', fontSize: 13, minWidth: 0, width: '100%' }
-  const bad = { ...cellInput, outline: '1.5px solid #fca5a5', outlineOffset: -1 }
+  const cellInput = { padding: '6px 8px', fontSize: '0.8125rem', minWidth: 0, width: '100%' }
+  const bad = { ...cellInput, outline: '1.5px solid var(--danger-border)', outlineOffset: -1 }
 
   return (
     <div className="card" style={{ overflowX: 'auto', marginBottom: 12 }}>
@@ -141,7 +141,7 @@ export default function WindowGrid({
                   const def = defs.find(d => d.code === o.code) || o
                   if (!isOptionVisible(def, answers)) {
                     const forced = (def.choices || []).find(c => String(c.value) === String(answers[def.code]))
-                    return <td key={o.id} style={{ fontSize: 12.5, color: 'var(--warm-300)', paddingLeft: 10 }}>{forced?.label || '—'}</td>
+                    return <td key={o.id} style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', paddingLeft: 10 }}>{forced?.label || '—'}</td>
                   }
                   return (
                     <td key={o.id}>
@@ -159,9 +159,9 @@ export default function WindowGrid({
                 <td>
                   {notes.length > 0
                     ? notes.map(n => <span key={n} className="grid-note">{n}</span>)
-                    : <span style={{ color: 'var(--warm-200)', fontSize: 12 }}>—</span>}
+                    : <span style={{ color: 'var(--warm-200)', fontSize: '0.75rem' }}>—</span>}
                 </td>
-                <td style={{ textAlign: 'right', fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap' }}>${fmt(cost)}</td>
+                <td style={{ textAlign: 'right', fontWeight: 600, fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>${fmt(cost)}</td>
                 <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
                   {editable && (
                     <button aria-label="Duplicate this window" className="grid-icon-btn" title="Duplicate this window" onClick={() => onDuplicate(idx)}>

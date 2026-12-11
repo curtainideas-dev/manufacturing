@@ -57,12 +57,12 @@ export default function StocktakeModal({
 
   return (
     <ModalOverlay open={open} onClose={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
+      <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
         <div className="modal-handle" />
         <div className="modal-header">
           <div>
             <div className="modal-title">Stocktake</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               Set the count to what is on the rack
             </div>
           </div>
@@ -74,10 +74,10 @@ export default function StocktakeModal({
         <div className="modal-body">
           <div style={{
             background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-            padding: '10px 14px', marginBottom: 18, fontSize: 14, fontWeight: 600,
+            padding: '10px 14px', marginBottom: 18, fontSize: '0.875rem', fontWeight: 600,
           }}>
             {component.name}{colourLabel}
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 400, marginTop: 2 }}>
               {component.supplier_pn
                 ? `${component.supplier_pn}${colourVariant ? `-${colourVariant.suffix}` : ''}`
                 : 'No part no.'}
@@ -91,16 +91,16 @@ export default function StocktakeModal({
             marginBottom: 6, padding: '12px 16px',
             background: '#fff', border: '1px solid var(--warm-200)', borderRadius: 'var(--radius-sm)',
           }}>
-            <div style={{ fontSize: 13, color: 'var(--warm-300)' }}>System says</div>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)' }}>System says</div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 22, fontWeight: 700 }}>{currentQty} bars</div>
+              <div style={{ fontSize: '1.375rem', fontWeight: 700 }}>{currentQty} bars</div>
               {barLenMm > 0 && (
-                <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>{metres(currentQty)} m</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>{metres(currentQty)} m</div>
               )}
             </div>
           </div>
 
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 18, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 18, lineHeight: 1.5 }}>
             {offcuts.length > 0
               ? <>Plus {offcuts.length} offcut{offcuts.length !== 1 ? 's' : ''} ({(offcutMm / 1000).toFixed(2)} m),
                   counted separately — add or remove those in the Offcuts list.</>
@@ -116,9 +116,9 @@ export default function StocktakeModal({
               onChange={e => setCounted(e.target.value)}
               onFocus={e => e.target.select()}
               autoFocus
-              style={{ fontSize: 36, fontWeight: 700, textAlign: 'right' }}
+              style={{ fontSize: '2.25rem', fontWeight: 700, textAlign: 'right' }}
             />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
               Full bars only{barLenMm > 0 && valid ? ` — ${metres(parsed)} m` : ''}
             </div>
           </div>
@@ -130,7 +130,7 @@ export default function StocktakeModal({
             <div style={{
               marginTop: 12, padding: '10px 14px',
               background: delta === 0 ? 'var(--warm-100)' : delta < 0 ? 'var(--danger-bg, #fef2f2)' : 'var(--success-bg)',
-              borderRadius: 'var(--radius-sm)', fontSize: 13,
+              borderRadius: 'var(--radius-sm)', fontSize: '0.8125rem',
             }}>
               {delta === 0 ? (
                 <span style={{ color: 'var(--warm-300)' }}>No change — the count matches.</span>
@@ -143,7 +143,7 @@ export default function StocktakeModal({
                     {' '}· {currentQty} → {parsed}
                     {barLenMm > 0 ? ` · ${delta > 0 ? '+' : ''}${metres(delta)} m` : ''}
                   </span>
-                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
                     Recorded as a stock adjustment, so the change is traceable later.
                   </div>
                 </>
@@ -157,8 +157,8 @@ export default function StocktakeModal({
               value={minimum}
               onChange={e => setMinimum(e.target.value)}
               onFocus={e => e.target.select()}
-              style={{ fontSize: 18, fontWeight: 700, textAlign: 'right', maxWidth: '50%' }} />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+              style={{ fontSize: '1.125rem', fontWeight: 700, textAlign: 'right', maxWidth: '50%' }} />
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
               Alerts and reorders below this
               {barLenMm > 0 && Number(minimum) > 0 ? ` — ${metres(Number(minimum))} m` : ''}
             </div>

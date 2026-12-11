@@ -116,10 +116,10 @@ export default function AddPOLinesModal({ open, supplier, components, stockMap, 
                   onChange={() => toggle(r.key)}
                   style={{ width: 18, height: 18, flexShrink: 0, accentColor: 'var(--accent)' }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>
                     {r.component.name}{r.colour_variant ? ` · ${r.colour_variant.name}` : ''}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                     {already
                       ? (width ? 'Already on this order at this width' : 'Already on this order')
                       : `$${info.price.toFixed(2)} per ${info.label}${width ? ` at ${width.toLocaleString()}mm wide` : ''}`}
@@ -130,7 +130,7 @@ export default function AddPOLinesModal({ open, supplier, components, stockMap, 
                     disabled={!checked[r.key]}
                     onChange={e => setWidths(w => ({ ...w, [r.key]: Number(e.target.value) }))}
                     title="Roll width to order"
-                    style={{ width: 104, padding: '6px 8px', fontSize: 13, opacity: checked[r.key] ? 1 : 0.45 }}>
+                    style={{ width: 104, padding: '6px 8px', fontSize: '0.8125rem', opacity: checked[r.key] ? 1 : 0.45 }}>
                     {rowWidths.map(w => <option key={w} value={w}>{w.toLocaleString()}mm</option>)}
                   </select>
                 )}
@@ -139,8 +139,8 @@ export default function AddPOLinesModal({ open, supplier, components, stockMap, 
                   onChange={e => setQty(r.key, e.target.value)}
                   className="field-input"
                   title={width ? 'Metres' : undefined}
-                  style={{ width: 64, textAlign: 'right', padding: '6px 8px', fontSize: 14, opacity: (already || !checked[r.key]) ? 0.45 : 1 }} />
-                {width && <span style={{ fontSize: 12, color: 'var(--warm-300)', marginLeft: -4 }}>m</span>}
+                  style={{ width: 64, textAlign: 'right', padding: '6px 8px', fontSize: '0.875rem', opacity: (already || !checked[r.key]) ? 0.45 : 1 }} />
+                {width && <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginLeft: -4 }}>m</span>}
               </div>
             )
           })}

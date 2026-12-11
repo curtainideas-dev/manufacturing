@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from '../components/Icons'
+import { ChevronRightIcon, InboxIcon, ClipboardIcon, RulerIcon, SlidersIcon } from '../components/Icons'
 
 /**
  * The front door.
@@ -21,28 +21,28 @@ import { ChevronRightIcon } from '../components/Icons'
 const TILES = [
   {
     href:  '/submit',
-    emoji: '📥',
+    Icon:  InboxIcon,
     title: 'Submit a PO',
     desc:  'Send a purchase order in. Attach the PDF, fill in the details, and the job is created.',
     tone:  'var(--accent-bg)',
   },
   {
     href:  '/manufacturing',
-    emoji: '🏭',
+    Icon:  ClipboardIcon,
     title: 'Manufacturing',
     desc:  'Jobs, supplier orders, stock, components and products. The day-to-day workshop screens.',
     tone:  'var(--warning-bg)',
   },
   {
     href:  '/romanblinds',
-    emoji: '📐',
+    Icon:  RulerIcon,
     title: 'Roman Blinds',
     desc:  'Work out a roman blind from its finished size — the fabric to cut, where to mark every pocket, and a sheet to print.',
     tone:  'var(--success-bg)',
   },
   {
     href:  '/manufacturing/setup/options',
-    emoji: '🛠️',
+    Icon:  SlidersIcon,
     title: 'Setup',
     desc:  'Options, component kinds, fabric categories, and anything deleted by mistake.',
     tone:  'var(--warm-100)',
@@ -58,12 +58,15 @@ export default function HomePage() {
       </div>
 
       <div className="scroll-area">
-        <div style={{ padding: 16, maxWidth: 560, margin: '0 auto', width: '100%' }}>
-          <p style={{ color: 'var(--warm-300)', fontSize: 14, margin: '4px 4px 16px' }}>
+        <div className="page page-mid" style={{ paddingTop: 32 }}>
+          <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 700, letterSpacing: '-0.01em', margin: '0 4px 4px' }}>
             What would you like to do?
+          </h1>
+          <p style={{ color: 'var(--warm-300)', fontSize: 'var(--text-base)', margin: '0 4px 20px' }}>
+            Pick the part of the workshop you need.
           </p>
 
-          <div style={{ display: 'grid', gap: 12 }}>
+          <div className="home-tiles">
             {TILES.map(t => (
               <a key={t.href} href={t.href} style={{ textDecoration: 'none', color: 'inherit' }}>
                 <div className="card" style={{
@@ -72,14 +75,14 @@ export default function HomePage() {
                 }}>
                   <div style={{
                     width: 52, height: 52, borderRadius: 14, flexShrink: 0,
-                    background: t.tone, display: 'flex',
-                    alignItems: 'center', justifyContent: 'center', fontSize: 26,
+                    background: t.tone, display: 'flex', color: 'var(--accent-dark)',
+                    alignItems: 'center', justifyContent: 'center',
                   }}>
-                    {t.emoji}
+                    <t.Icon size={24} />
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: 16.5, fontWeight: 700, marginBottom: 3 }}>{t.title}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--warm-300)', lineHeight: 1.45 }}>
+                    <div style={{ fontSize: '1.0313rem', fontWeight: 700, marginBottom: 3 }}>{t.title}</div>
+                    <div style={{ fontSize: '0.7813rem', color: 'var(--warm-300)', lineHeight: 1.45 }}>
                       {t.desc}
                     </div>
                   </div>

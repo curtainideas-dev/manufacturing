@@ -158,10 +158,10 @@ export default function WindowDetail({
         <button className="header-back" onClick={onBack}>
           <ChevronLeftIcon size={18} /> Back
         </button>
-        <div className="header-title" style={{ fontSize: 15 }}>
+        <div className="header-title" style={{ fontSize: '0.9375rem' }}>
           {win.label || `Window ${windowIndex + 1}`}
         </div>
-        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', paddingRight: 4 }}>
+        <div style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.6)', paddingRight: 4 }}>
           {windowIndex + 1}/{totalWindows}
         </div>
       </div>
@@ -184,10 +184,10 @@ export default function WindowDetail({
               padding: '10px 12px', marginBottom: 12,
               display: 'flex', alignItems: 'center', gap: 10
             }}>
-              <span style={{ fontSize: 20 }}>🔩</span>
+              <span style={{ fontSize: '1.25rem' }}>🔩</span>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600 }}>{product?.name || '—'}</div>
-                <div style={{ fontSize: 12, color: 'var(--warm-300)', textTransform: 'capitalize' }}>{product?.product_type}</div>
+                <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>{product?.name || '—'}</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', textTransform: 'capitalize' }}>{product?.product_type}</div>
               </div>
             </div>
 
@@ -214,10 +214,10 @@ export default function WindowDetail({
             padding: '12px 16px', marginBottom: 16,
             display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
           }}>
-            <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7 }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7 }}>
               Cost{frozen ? ' · frozen' : ''}
             </div>
-            <div style={{ fontSize: 22, fontWeight: 700 }}>${fmt(windowTotal)}</div>
+            <div style={{ fontSize: '1.375rem', fontWeight: 700 }}>${fmt(windowTotal)}</div>
           </div>
 
           {/* Answers live behind the same modal used when the window was
@@ -227,7 +227,7 @@ export default function WindowDetail({
               onClick={() => setCustomiseOpen(true)} disabled={readOnly}>
               🎛️ {readOnly ? 'Answers locked' : 'Customise'}
               {answerSummary && (
-                <span style={{ fontWeight: 400, color: 'var(--warm-300)', marginLeft: 6, fontSize: 12.5 }}>
+                <span style={{ fontWeight: 400, color: 'var(--warm-300)', marginLeft: 6, fontSize: '0.7813rem' }}>
                   {answerSummary}
                 </span>
               )}
@@ -239,14 +239,14 @@ export default function WindowDetail({
               showing a cost that is quietly too low. */}
           {missing.length > 0 && (
             <div style={{
-              background: 'var(--danger-bg)', border: '1px solid #fecaca',
+              background: 'var(--danger-bg)', border: '1px solid var(--danger-border)',
               borderLeft: '3px solid var(--danger)', borderRadius: 'var(--radius-sm)',
               padding: '10px 13px', marginBottom: 14,
             }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--danger)', marginBottom: 2 }}>
+              <div style={{ fontSize: '0.7813rem', fontWeight: 700, color: 'var(--danger)', marginBottom: 2 }}>
                 Incomplete — cost below is not the real cost
               </div>
-              <div style={{ fontSize: 12, color: 'var(--ink)' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--ink)' }}>
                 {missing.join(', ')} {missing.length === 1 ? 'has' : 'have'} no answer, so the parts they
                 decide are missing from this window.
               </div>
@@ -254,7 +254,7 @@ export default function WindowDetail({
           )}
 
           {/* BOM table — this is the assembler's pick list */}
-          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8 }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8 }}>
             Bill of Materials
           </div>
 
@@ -271,7 +271,7 @@ export default function WindowDetail({
                 display: 'grid', gridTemplateColumns: '1fr 90px 75px',
                 padding: '10px 16px', background: 'var(--warm-100)',
                 borderBottom: '1px solid var(--warm-200)',
-                fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+                fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
                 letterSpacing: '0.06em', color: 'var(--warm-300)'
               }}>
                 <div>Component</div>
@@ -292,33 +292,33 @@ export default function WindowDetail({
                   <div key={line.component_id} style={{ padding: '10px 16px', borderBottom: '1px solid var(--warm-100)' }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 75px', alignItems: 'center', gap: 8 }}>
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: 14 }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>
                           {line.component?.name}
                           {line.substituted_from && (
                             <span style={{
-                              fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+                              fontSize: '0.75rem', fontWeight: 700, marginLeft: 6, padding: '1px 6px',
                               borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)',
                             }}>{ownSwap ? 'swapped' : 'job swap'}</span>
                           )}
                           {line.is_extra && (
                             <span style={{
-                              fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+                              fontSize: '0.75rem', fontWeight: 700, marginLeft: 6, padding: '1px 6px',
                               borderRadius: 4, background: 'var(--accent-bg)', color: 'var(--accent-dark)',
                             }}>added</span>
                           )}
                         </div>
-                        <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                           {line.component?.unit}
                           {line.component?.supplier_pn ? ` · ${line.component.supplier_pn}` : ''}
                           {line.component?.supplier ? ` · ${line.component.supplier}` : ''}
                         </div>
                         {line.substituted_from && (
-                          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                             Recipe: {line.substituted_from.component?.name}
                           </div>
                         )}
                         {line.extra_note && (
-                          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, fontStyle: 'italic' }}>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2, fontStyle: 'italic' }}>
                             {line.extra_note}
                           </div>
                         )}
@@ -335,14 +335,14 @@ export default function WindowDetail({
                           style={{
                             width: '100%', textAlign: 'right', padding: '6px 8px',
                             border: `1.5px solid ${isOverridden ? 'var(--warning)' : 'var(--warm-200)'}`,
-                            borderRadius: 6, fontSize: 14, fontWeight: 600,
+                            borderRadius: 6, fontSize: '0.875rem', fontWeight: 600,
                             background: isOverridden ? 'var(--warning-bg)' : '#fff',
                             color: isOverridden ? 'var(--warning)' : 'var(--ink)',
                           }}
                         />
                       </div>
 
-                      <div style={{ textAlign: 'right', fontWeight: 600, fontSize: 14 }}>
+                      <div style={{ textAlign: 'right', fontWeight: 600, fontSize: '0.875rem' }}>
                         ${fmt(line.line_cost)}
                       </div>
                     </div>
@@ -350,11 +350,11 @@ export default function WindowDetail({
                     {/* Show calculated + reset when overridden */}
                     {isOverridden && !readOnly && (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
-                        <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                           Calculated: {fmtQty(line.calculated_qty)}
                         </span>
                         <button onClick={() => clearOverride(line.component_id)}
-                          style={{ fontSize: 12, color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
+                          style={{ fontSize: '0.75rem', color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
                           Reset
                         </button>
                       </div>
@@ -363,12 +363,12 @@ export default function WindowDetail({
                     {canSwap && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 5 }}>
                         <button onClick={() => setSwapLine(line)}
-                          style={{ fontSize: 12, color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 }}>
+                          style={{ fontSize: '0.75rem', color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 }}>
                           ⇄ {line.substituted_from ? 'Change swap' : 'Swap component'}
                         </button>
                         {ownSwap && (
                           <button onClick={() => clearSwap(recipeId)}
-                            style={{ fontSize: 12, color: 'var(--warm-300)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 }}>
+                            style={{ fontSize: '0.75rem', color: 'var(--warm-300)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 }}>
                             Revert
                           </button>
                         )}
@@ -378,7 +378,7 @@ export default function WindowDetail({
                     {line.is_extra && !readOnly && (
                       <div style={{ marginTop: 5 }}>
                         <button onClick={() => handleRemoveExtra(line)}
-                          style={{ fontSize: 12, color: 'var(--danger)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 }}>
+                          style={{ fontSize: '0.75rem', color: 'var(--danger)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 }}>
                           Remove line
                         </button>
                       </div>
@@ -391,7 +391,7 @@ export default function WindowDetail({
               <div style={{
                 display: 'grid', gridTemplateColumns: '1fr 90px 75px',
                 padding: '12px 16px', background: 'var(--accent-bg)',
-                fontSize: 14, fontWeight: 700
+                fontSize: '0.875rem', fontWeight: 700
               }}>
                 <div style={{ color: 'var(--accent-dark)' }}>Total</div>
                 <div />

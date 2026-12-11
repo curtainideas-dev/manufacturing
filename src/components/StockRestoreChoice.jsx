@@ -31,10 +31,10 @@ function Choice({ on, title, body, onPick }) {
           background: on ? 'var(--accent)' : '#fff',
         }} />
         <div>
-          <div style={{ fontSize: 13.5, fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
+          <div style={{ fontSize: '0.8438rem', fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
             {title}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
             {body}
           </div>
         </div>
@@ -47,7 +47,7 @@ function SummaryRow({ label, value, tone, first }) {
   return (
     <div style={{
       display: 'flex', justifyContent: 'space-between', gap: 10,
-      padding: '8px 12px', fontSize: 12.5,
+      padding: '8px 12px', fontSize: '0.7813rem',
       borderTop: first ? 'none' : '1px solid var(--warm-100)',
     }}>
       <span>{label}</span>
@@ -64,7 +64,7 @@ export default function StockRestoreChoice({ plan, restore, onChange, keepBody }
 
   return (
     <>
-      <div style={{ fontSize: 13, marginBottom: 12, lineHeight: 1.5 }}>
+      <div style={{ fontSize: '0.8125rem', marginBottom: 12, lineHeight: 1.5 }}>
         Stock was already deducted for this job. What should happen to it?
       </div>
 
@@ -83,14 +83,14 @@ export default function StockRestoreChoice({ plan, restore, onChange, keepBody }
         }}>
           <div style={{
             padding: '8px 12px', background: 'var(--warm-100)',
-            fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
+            fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase',
             letterSpacing: '0.07em', color: 'var(--warm-300)',
           }}>
             Returning
           </div>
 
           {quantities.length === 0 && pieces.length === 0 && offcuts.length === 0 && (
-            <div style={{ padding: '11px 12px', fontSize: 12.5, color: 'var(--warm-300)' }}>
+            <div style={{ padding: '11px 12px', fontSize: '0.7813rem', color: 'var(--warm-300)' }}>
               Nothing can be returned automatically — see below.
             </div>
           )}
@@ -121,7 +121,7 @@ export default function StockRestoreChoice({ plan, restore, onChange, keepBody }
         <div style={{
           background: 'var(--warning-bg)', borderLeft: '3px solid var(--warning)',
           borderRadius: 'var(--radius-sm)', padding: '10px 12px', marginBottom: 12,
-          fontSize: 12, color: 'var(--warning)', lineHeight: 1.5,
+          fontSize: '0.75rem', color: 'var(--warning)', lineHeight: 1.5,
         }}>
           <strong>{stuck.length} line{stuck.length !== 1 ? 's' : ''} can’t be returned automatically.</strong>
           {' '}These were deducted before the app recorded what each deduction took off stock,

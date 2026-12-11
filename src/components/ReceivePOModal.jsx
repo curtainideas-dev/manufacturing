@@ -101,12 +101,12 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
 
   return (
     <ModalOverlay open={open} onClose={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
+      <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
         <div className="modal-handle" />
         <div className="modal-header">
           <div>
             <div className="modal-title">Receive Delivery</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {po.supplier?.name || 'Supplier'} · tick what turned up
             </div>
           </div>
@@ -129,7 +129,7 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
             return (
               <div key={l.id} style={{
                 padding: '12px 20px', borderBottom: '1px solid var(--warm-100)',
-                background: done ? '#f0fdf4' : on ? 'var(--success-bg)' : '#fff',
+                background: done ? 'var(--success-bg)' : on ? 'var(--success-bg)' : '#fff',
                 opacity: done ? 0.75 : 1,
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -147,16 +147,16 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
                   </button>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: 14 }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>
                       {l.component?.name || 'Component removed'}
                       {cutLength && ` — ${Number(l.roll_width_mm).toLocaleString()}mm wide`}
                       {l.colour_variant?.name && (
-                        <span style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400, marginLeft: 6 }}>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 400, marginLeft: 6 }}>
                           · {l.colour_variant.name}
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
                       {displayPN(l.component, l.colour_variant)}
                       {info ? ` · per ${info.label}` : ''}
                       {' · '}
@@ -170,7 +170,7 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
 
                   {!done && (
                     <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                      <label style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', display: 'block', marginBottom: 2 }}>
+                      <label style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', display: 'block', marginBottom: 2 }}>
                         Arrived{cutLength ? ' (m)' : ''}
                       </label>
                       <input className="field-input" type="number" step={cutLength ? '0.01' : '1'} min="0"
@@ -178,7 +178,7 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
                         onFocus={e => e.target.select()}
                         onChange={e => setQty(l.id, e.target.value)}
                         disabled={!on}
-                        style={{ width: 72, padding: '5px 8px', fontSize: 14, textAlign: 'right', fontWeight: 700 }} />
+                        style={{ width: 72, padding: '5px 8px', fontSize: '0.875rem', textAlign: 'right', fontWeight: 700 }} />
                     </div>
                   )}
                 </div>
@@ -186,7 +186,7 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
                 {/* What it becomes on the shelf — a different number from the
                     one above whenever a pack holds more than one. */}
                 {on && !done && !isFabric && qty > 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, marginLeft: 38 }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 6, marginLeft: 38 }}>
                     → adds <strong style={{ color: 'var(--ink)' }}>
                       {Number(toStock).toLocaleString()} {l.component?.order_type === 'bar' ? 'bars' : (l.component?.unit || 'each')}
                     </strong> to stock
@@ -198,27 +198,27 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
                 {/* Fabric: each roll, as it physically arrived. */}
                 {on && !done && isFabric && (
                   <div style={{ marginTop: 8, marginLeft: 38 }}>
-                    <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 6 }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 6 }}>
                       {cutLength
                         ? 'Goes on the shelf as one piece — check the width and length against what came.'
                         : 'Each roll goes on the shelf as its own piece — give the width and length that came.'}
                     </div>
                     {(rolls[l.id] || []).map((r, i) => (
                       <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}>
-                        <span style={{ fontSize: 12, color: 'var(--warm-300)', width: 44 }}>Roll {i + 1}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', width: 44 }}>Roll {i + 1}</span>
                         <div style={{ position: 'relative', flex: 1 }}>
                           <input className="field-input" type="number" min="1" placeholder="width"
-                            style={{ fontSize: 13, paddingRight: 34, textAlign: 'right' }}
+                            style={{ fontSize: '0.8125rem', paddingRight: 34, textAlign: 'right' }}
                             value={r.width_mm}
                             onChange={e => setRoll(l.id, i, { width_mm: e.target.value })} />
-                          <span style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
+                          <span style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
                         </div>
                         <div style={{ position: 'relative', flex: 1 }}>
                           <input className="field-input" type="number" min="1" placeholder="length"
-                            style={{ fontSize: 13, paddingRight: 34, textAlign: 'right' }}
+                            style={{ fontSize: '0.8125rem', paddingRight: 34, textAlign: 'right' }}
                             value={r.length_mm}
                             onChange={e => setRoll(l.id, i, { length_mm: e.target.value })} />
-                          <span style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', fontSize: 12, color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
+                          <span style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: 'var(--warm-300)', pointerEvents: 'none' }}>mm</span>
                         </div>
                       </div>
                     ))}
@@ -231,12 +231,12 @@ export default function ReceivePOModal({ open, po, lines = [], onClose, onReceiv
 
         <div style={{ padding: '12px 20px', borderTop: '1px solid var(--warm-100)', background: 'var(--warm-100)' }}>
           {incomplete.length > 0 && (
-            <div style={{ fontSize: 12, color: 'var(--warning)', marginBottom: 8, lineHeight: 1.5 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warning)', marginBottom: 8, lineHeight: 1.5 }}>
               {incomplete.length} ticked line{incomplete.length !== 1 ? 's need' : ' needs'} a quantity
               {incomplete.some(l => l.component?.order_type === 'fabric') ? ' or roll sizes' : ''} before it can be booked in.
             </div>
           )}
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 10 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 10 }}>
             {ready.length} line{ready.length !== 1 ? 's' : ''} ready ·{' '}
             {lines.filter(l => outstandingQty(l) > 0).length - ready.length} left outstanding
           </div>

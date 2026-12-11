@@ -186,7 +186,7 @@ export default function ProductComponentModal({
               <NumField id="formula_interval" label="Interval (mm)" step="50" min="1"
                 hint="Add 1 unit per this many mm of width" />
             </div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
               e.g. {Number(form.formula_buffer)} base + floor(width ÷ {Number(form.formula_interval)}mm)
             </div>
           </>
@@ -197,7 +197,7 @@ export default function ProductComponentModal({
       case 'perimeter':
         return (
           <>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 10 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 10 }}>
               Starts with 2 × (width + drop), then apply offsets below.
             </div>
             <div className="grid-2">
@@ -220,17 +220,17 @@ export default function ProductComponentModal({
 
   return (
     <ModalOverlay open={open} onClose={handleClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
+      <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
         <div className="modal-handle" />
 
         {/* Unsaved changes banner */}
         {showUnsaved && (
           <div style={{
-            background: 'var(--warning-bg)', borderBottom: '1px solid #fed7aa',
+            background: 'var(--warning-bg)', borderBottom: '1px solid var(--warning-border)',
             padding: '12px 20px', display: 'flex', alignItems: 'center',
             justifyContent: 'space-between', gap: 12,
           }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--warning)' }}>
+            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--warning)' }}>
               You have unsaved changes
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -249,7 +249,7 @@ export default function ProductComponentModal({
         <div className="modal-header">
           <div className="modal-title">
             {productComponent ? 'Edit Component' : 'Add Component to Recipe'}
-            {dirty && <span style={{ fontSize: 12, color: 'var(--warning)', marginLeft: 8, fontWeight: 500 }}>• Unsaved</span>}
+            {dirty && <span style={{ fontSize: '0.75rem', color: 'var(--warning)', marginLeft: 8, fontWeight: 500 }}>• Unsaved</span>}
           </div>
           <button aria-label="Close" onClick={handleClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
@@ -285,7 +285,7 @@ export default function ProductComponentModal({
             <label className="field-label">
               Component
               {selectedSupplierId && (
-                <span style={{ fontSize: 12, color: 'var(--warm-300)', marginLeft: 6, fontWeight: 400, textTransform: 'none' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginLeft: 6, fontWeight: 400, textTransform: 'none' }}>
                   ({filteredComponents.length} available)
                 </span>
               )}
@@ -301,7 +301,7 @@ export default function ProductComponentModal({
               ))}
             </select>
             {displayComp && (
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 6 }}>
                 {displayComp.supplier && `${displayComp.supplier} · `}
                 ${Number(displayComp.unit_cost || 0).toFixed(2)} per {displayComp.unit}
               </div>
@@ -323,7 +323,7 @@ export default function ProductComponentModal({
                         padding: '7px 12px', borderRadius: 8, cursor: 'pointer',
                         border: `1.5px solid ${selected ? 'var(--accent)' : 'var(--warm-200)'}`,
                         background: selected ? 'var(--accent-bg)' : 'var(--warm-100)',
-                        fontWeight: selected ? 700 : 500, fontSize: 13,
+                        fontWeight: selected ? 700 : 500, fontSize: '0.8125rem',
                         color: selected ? 'var(--accent-dark)' : 'var(--ink)',
                       }}>
                       <div style={{
@@ -332,7 +332,7 @@ export default function ProductComponentModal({
                         border: '1px solid var(--warm-200)', flexShrink: 0,
                       }} />
                       {v.name}
-                      <span style={{ fontSize: 12, fontFamily: 'monospace', color: 'var(--warm-300)' }}>
+                      <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: 'var(--warm-300)' }}>
                         {v.suffix}
                       </span>
                     </button>
@@ -340,7 +340,7 @@ export default function ProductComponentModal({
                 })}
               </div>
               {form.colour_variant && (
-                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6 }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 6 }}>
                   Part no: {displayComp?.supplier_pn ? `${displayComp.supplier_pn}-${form.colour_variant.suffix}` : form.colour_variant.suffix}
                 </div>
               )}
@@ -358,8 +358,8 @@ export default function ProductComponentModal({
                   <button key={ct.val} type="button"
                     className={`cost-type-btn ${form.cost_type === ct.val ? 'selected' : ''}`}
                     onClick={() => set('cost_type', ct.val)}>
-                    <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 2 }}>{ct.label}</div>
-                    <div style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400 }}>{ct.note}</div>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 700, marginBottom: 2 }}>{ct.label}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', fontWeight: 400 }}>{ct.note}</div>
                   </button>
                 ))}
               </div>
@@ -385,7 +385,7 @@ export default function ProductComponentModal({
                       <div style={{ flex: 1 }}>
                         <select className="field-input" value={form.width_schedule_id}
                           onChange={e => set('width_schedule_id', e.target.value)}
-                          style={{ fontSize: 13 }}>
+                          style={{ fontSize: '0.8125rem' }}>
                           <option value="">— Select a schedule —</option>
                           {widthSchedules.map(s => (
                             <option key={s.id} value={s.id}>{s.name}</option>
@@ -409,7 +409,7 @@ export default function ProductComponentModal({
                         <div style={{
                           marginTop: 8, padding: '8px 10px', background: '#fff',
                           border: '1px solid var(--warm-200)', borderRadius: 'var(--radius-sm)',
-                          fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.7,
+                          fontSize: '0.75rem', color: 'var(--warm-300)', lineHeight: 1.7,
                         }}>
                           {bands.length === 0
                             ? 'This schedule has no quantities set yet.'
@@ -432,27 +432,27 @@ export default function ProductComponentModal({
                       <label className="field-label">Schedule name</label>
                       <input className="field-input" autoFocus value={editingSchedule.name}
                         onChange={e => setEditingSchedule(s => ({ ...s, name: e.target.value }))}
-                        placeholder="e.g. Heavy curtain" style={{ fontSize: 13 }} />
+                        placeholder="e.g. Heavy curtain" style={{ fontSize: '0.8125rem' }} />
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 28px', gap: 6, marginBottom: 4 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>
                         Width up to (mm)
                         <InfoTip>
                           Width up to → quantity, read straight off a supplier's chart. A window uses
                           the first band its width fits into. Bands don't have to be evenly spaced.
                         </InfoTip>
                       </div>
-                      <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>Quantity</div>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>Quantity</div>
                       <div />
                     </div>
 
                     <div style={{ maxHeight: 280, overflowY: 'auto', paddingRight: 2 }}>
                       {scheduleRows.map(([w, q]) => (
                         <div key={w} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 28px', gap: 6, marginBottom: 5 }}>
-                          <input className="field-input" style={{ padding: '6px 8px', fontSize: 13, textAlign: 'right' }}
+                          <input className="field-input" style={{ padding: '6px 8px', fontSize: '0.8125rem', textAlign: 'right' }}
                             type="number" value={w} onChange={e => renameScheduleRow(w, e.target.value)} />
-                          <input className="field-input" style={{ padding: '6px 8px', fontSize: 13, textAlign: 'right' }}
+                          <input className="field-input" style={{ padding: '6px 8px', fontSize: '0.8125rem', textAlign: 'right' }}
                             type="number" step="1" min="0" value={q} onChange={e => setScheduleQty(w, e.target.value)} />
                           <button type="button" onClick={() => removeScheduleRow(w)} aria-label={`Remove width ${w}`} title="Remove row"
                             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)' }}>
@@ -465,13 +465,13 @@ export default function ProductComponentModal({
                     <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
                       <button type="button" onClick={addScheduleRow}
                         style={{
-                          flex: 1, padding: '7px', borderRadius: 6, fontSize: 12.5,
+                          flex: 1, padding: '7px', borderRadius: 6, fontSize: '0.7813rem',
                           fontWeight: 600, cursor: 'pointer', border: '1.5px dashed var(--warm-200)',
                           background: 'none', color: 'var(--warm-300)',
                         }}>+ Add band</button>
                       <button type="button" onClick={loadStandardGrid}
                         style={{
-                          flex: 1, padding: '7px', borderRadius: 6, fontSize: 12.5,
+                          flex: 1, padding: '7px', borderRadius: 6, fontSize: '0.7813rem',
                           fontWeight: 600, cursor: 'pointer', border: '1.5px dashed var(--warm-200)',
                           background: 'none', color: 'var(--warm-300)',
                         }}>+ Standard 300mm grid</button>
@@ -495,7 +495,7 @@ export default function ProductComponentModal({
                       </button>
                     </div>
                     {editingSchedule.id && (
-                      <div style={{ fontSize: 12, color: 'var(--warning)', marginTop: 8 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warning)', marginTop: 8 }}>
                         Saving updates every product using this schedule.
                       </div>
                     )}
@@ -531,7 +531,7 @@ export default function ProductComponentModal({
               </select>
 
               {optionDefs.length === 0 && (
-                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: -4, marginBottom: 10 }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: -4, marginBottom: 10 }}>
                   No options defined for this product type yet. Add them under Setup → Options.
                 </div>
               )}
@@ -581,7 +581,7 @@ export default function ProductComponentModal({
                     <button key={m.val} type="button"
                       onClick={() => set('drop_limit_mode', m.val)}
                       style={{
-                        flex: 1, padding: '7px 6px', borderRadius: 6, cursor: 'pointer', fontSize: 12,
+                        flex: 1, padding: '7px 6px', borderRadius: 6, cursor: 'pointer', fontSize: '0.75rem',
                         fontWeight: 600,
                         border: `1.5px solid ${(form.drop_limit_mode || 'above') === m.val ? 'var(--accent)' : 'var(--warm-200)'}`,
                         background: (form.drop_limit_mode || 'above') === m.val ? 'var(--accent-bg)' : '#fff',
@@ -591,16 +591,16 @@ export default function ProductComponentModal({
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 28px', gap: 6, marginBottom: 4 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>Width up to</div>
-                  <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>Drop limit</div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>Width up to</div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)' }}>Drop limit</div>
                   <div />
                 </div>
 
                 {limitRows.map(([w, d]) => (
                   <div key={w} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 28px', gap: 6, marginBottom: 5 }}>
-                    <input className="field-input" style={{ padding: '6px 8px', fontSize: 13, textAlign: 'right' }}
+                    <input className="field-input" style={{ padding: '6px 8px', fontSize: '0.8125rem', textAlign: 'right' }}
                       type="number" value={w} onChange={e => renameLimit(w, e.target.value)} />
-                    <input className="field-input" style={{ padding: '6px 8px', fontSize: 13, textAlign: 'right' }}
+                    <input className="field-input" style={{ padding: '6px 8px', fontSize: '0.8125rem', textAlign: 'right' }}
                       type="number" value={d} onChange={e => setLimit(w, e.target.value)} />
                     <button type="button" onClick={() => removeLimit(w)} aria-label={`Remove limit for ${w}`} title="Remove row"
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)' }}>
@@ -611,7 +611,7 @@ export default function ProductComponentModal({
 
                 <button type="button" onClick={addLimit}
                   style={{
-                    width: '100%', marginTop: 4, padding: '7px', borderRadius: 6, fontSize: 12.5,
+                    width: '100%', marginTop: 4, padding: '7px', borderRadius: 6, fontSize: '0.7813rem',
                     fontWeight: 600, cursor: 'pointer', border: '1.5px dashed var(--warm-200)',
                     background: 'none', color: 'var(--warm-300)',
                   }}>+ Add width band</button>

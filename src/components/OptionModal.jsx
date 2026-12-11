@@ -76,7 +76,7 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
             <input className="field-input" value={form.name} autoFocus
               onChange={e => set('name', e.target.value)}
               placeholder="e.g. Fixing, Control side, Drive" />
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
               Stored as <code>{form.code || slug(form.name) || '…'}</code>
             </div>
           </div>
@@ -90,11 +90,11 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                     padding: '9px 6px', borderRadius: 'var(--radius-sm)', cursor: 'pointer',
                     border: `1.5px solid ${form.selection === s.val ? 'var(--accent)' : 'var(--warm-200)'}`,
                     background: form.selection === s.val ? 'var(--accent-bg)' : '#fff',
-                    fontSize: 13, fontWeight: 600,
+                    fontSize: '0.8125rem', fontWeight: 600,
                     color: form.selection === s.val ? 'var(--accent-dark)' : 'var(--ink)',
                   }}>
                   {s.label}
-                  <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--warm-300)', marginTop: 2 }}>{s.note}</div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--warm-300)', marginTop: 2 }}>{s.note}</div>
                 </button>
               ))}
             </div>
@@ -107,8 +107,8 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                 border: `1.5px solid ${form.required ? 'var(--accent)' : 'var(--warm-200)'}`,
                 background: form.required ? 'var(--accent-bg)' : '#fff',
               }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{form.required ? '✓ Required' : 'Optional'}</div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+              <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>{form.required ? '✓ Required' : 'Optional'}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                 {form.required ? 'Blocks Add Window' : 'Can be left blank'}
               </div>
             </button>
@@ -118,8 +118,8 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                 border: `1.5px solid ${form.spec_only ? 'var(--blue)' : 'var(--warm-200)'}`,
                 background: form.spec_only ? 'var(--blue-bg)' : '#fff',
               }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{form.spec_only ? '✓ Spec only' : 'Affects BOM'}</div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+              <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>{form.spec_only ? '✓ Spec only' : 'Affects BOM'}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                 {form.spec_only ? 'No parts, no cost' : 'Choices supply parts'}
               </div>
             </button>
@@ -143,17 +143,17 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
 
             {parent && form.depends_on_value && (
               <div style={{ background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)', padding: '10px 12px' }}>
-                <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)', marginBottom: 6 }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)', marginBottom: 6 }}>
                   Otherwise answer it automatically
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 8 }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginBottom: 8 }}>
                   When it isn't asked, pick the answer that applies — a question answered
                   automatically never blocks the window.
                 </div>
                 {(parent.choices || []).filter(c => c.value !== form.depends_on_value).map(c => (
                   <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontSize: 12.5, flex: 1 }}>{parent.name} is <strong>{c.label}</strong></span>
-                    <select className="field-input" style={{ width: 150, fontSize: 12.5, padding: '6px 8px' }}
+                    <span style={{ fontSize: '0.7813rem', flex: 1 }}>{parent.name} is <strong>{c.label}</strong></span>
+                    <select className="field-input" style={{ width: 150, fontSize: '0.7813rem', padding: '6px 8px' }}
                       value={forced[c.value] || ''} onChange={e => setForced(c.value, e.target.value)}>
                       <option value="">— leave unanswered —</option>
                       {myChoices.map(mc => <option key={mc.id} value={mc.value}>{mc.label}</option>)}
@@ -161,7 +161,7 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                   </div>
                 ))}
                 {myChoices.length === 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--warning)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--warning)' }}>
                     Save this option and add its answers first, then come back to set these.
                   </div>
                 )}

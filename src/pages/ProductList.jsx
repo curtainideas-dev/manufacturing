@@ -26,7 +26,7 @@ export default function ProductList({ products, onOpen, onNew, onExportAllPricin
         {type === 'track' && onExportAllPricing && (
           <div className="header-actions" style={{ display: 'flex', alignItems: 'center' }}>
             <button
-              style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
+              style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'rgba(255,255,255,0.8)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 10px' }}
               onClick={onExportAllPricing}
               disabled={pricingExporting || countOf('track') === 0}
               title="Every track product's pricing, on one sheet"
@@ -45,7 +45,7 @@ export default function ProductList({ products, onOpen, onNew, onExportAllPricin
               <button key={t.val} onClick={() => setType(t.val)}
                 style={{
                   flex: 1, border: 'none', padding: 9, borderRadius: 7, cursor: 'pointer',
-                  fontSize: 13.5, fontWeight: 600,
+                  fontSize: '0.8438rem', fontWeight: 600,
                   background: type === t.val ? '#fff' : 'transparent',
                   color: type === t.val ? 'var(--accent-dark)' : 'var(--warm-300)',
                   boxShadow: type === t.val ? 'var(--shadow-sm)' : 'none',
@@ -57,13 +57,13 @@ export default function ProductList({ products, onOpen, onNew, onExportAllPricin
 
           <input className="field-input" placeholder={`Search ${meta.label.toLowerCase()}…`}
             value={search} onChange={e => setSearch(e.target.value)}
-            style={{ fontSize: 14, marginBottom: 14 }} />
+            style={{ fontSize: '0.875rem', marginBottom: 14 }} />
 
           {filtered.length === 0 ? (
             <div className="card">
               <div className="empty-state" style={{ padding: '32px 20px' }}>
-                <div className="empty-icon" style={{ fontSize: 32 }}>🔩</div>
-                <div className="empty-title" style={{ fontSize: 17 }}>
+                <div className="empty-icon" style={{ fontSize: '2rem' }}>🔩</div>
+                <div className="empty-title" style={{ fontSize: '1.0625rem' }}>
                   {search ? 'Nothing matches' : meta.blank}
                 </div>
                 <div className="empty-desc">{search ? 'Try a different search' : meta.hint}</div>
@@ -90,7 +90,7 @@ export default function ProductList({ products, onOpen, onNew, onExportAllPricin
             <PlusIcon size={16} /> New {type === 'track' ? 'track' : 'blind'}
           </button>
 
-          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 12, lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 12, lineHeight: 1.5 }}>
             {meta.hint}. Everything else — fixing, opening, colour — is answered per window,
             so one product covers every combination.
           </div>

@@ -29,7 +29,7 @@ export default function MadeConfirmModal({ open, job, lines = [], working, onClo
         <div className="modal-header">
           <div>
             <div className="modal-title">Mark made</div>
-            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 2 }}>
               {job?.customer_name || 'Job'}{job?.job_number ? ` · #${job.job_number}` : ''} · this comes off the shelf
             </div>
           </div>
@@ -43,7 +43,7 @@ export default function MadeConfirmModal({ open, job, lines = [], working, onClo
           {shortCount > 0 && (
             <div style={{
               background: 'var(--warning-bg)', borderRadius: 'var(--radius-sm)', padding: '9px 12px',
-              fontSize: 12.5, color: 'var(--warning)', marginBottom: 12, lineHeight: 1.45,
+              fontSize: '0.7813rem', color: 'var(--warning)', marginBottom: 12, lineHeight: 1.45,
             }}>
               {shortCount} line{shortCount > 1 ? 's' : ''} {shortCount > 1 ? 'are' : 'is'} more than the shelf says it has.
               They'll still be taken off; the count goes below zero and shows on To order.
@@ -59,17 +59,17 @@ export default function MadeConfirmModal({ open, job, lines = [], working, onClo
                     padding: '8px 12px', borderBottom: '1px solid var(--warm-100)', background: '#fff',
                   }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 600 }}>
+                      <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>
                         {l.component.name}
                         {l.colour_variant?.name && <span style={{ fontWeight: 400, color: 'var(--warm-300)' }}> · {l.colour_variant.name}</span>}
                       </div>
                       {(l.describe || (l.kind === 'pack' && !l.tracked)) && (
-                        <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                           {l.describe || 'Not counted in stock'}
                         </div>
                       )}
                     </div>
-                    <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', color: l.short ? 'var(--warning)' : 'var(--ink)' }}>
+                    <div style={{ fontSize: '0.8125rem', fontWeight: 700, whiteSpace: 'nowrap', color: l.short ? 'var(--warning)' : 'var(--ink)' }}>
                       {l.kind === 'pack' ? `${fmtQty(l.qty)} ${l.component.unit || ''}` : l.kind === 'bar' ? `${fmtQty(l.qty)} m` : ''}
                       {l.short && ' ⚠'}
                     </div>
@@ -79,7 +79,7 @@ export default function MadeConfirmModal({ open, job, lines = [], working, onClo
             </div>
           ))}
           {lines.length === 0 && (
-            <div style={{ fontSize: 13, color: 'var(--warm-300)' }}>Nothing left to take off the shelf.</div>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--warm-300)' }}>Nothing left to take off the shelf.</div>
           )}
         </div>
 

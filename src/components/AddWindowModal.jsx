@@ -115,7 +115,7 @@ export default function AddWindowModal({
           {jobType ? (
             <div style={{
               background: 'var(--warm-100)', borderRadius: 9, padding: '8px 12px',
-              marginBottom: 12, fontSize: 12.5, color: 'var(--warm-300)',
+              marginBottom: 12, fontSize: '0.7813rem', color: 'var(--warm-300)',
             }}>
               <strong style={{ color: 'var(--accent-dark)' }}>
                 {TYPES.find(t => t.val === jobType)?.label || jobType}
@@ -129,7 +129,7 @@ export default function AddWindowModal({
                   onClick={() => { setPickedType(t.val); set('product_id', '') }}
                   style={{
                     flex: 1, border: 'none', padding: 8, borderRadius: 7, cursor: 'pointer',
-                    fontSize: 13, fontWeight: 600,
+                    fontSize: '0.8125rem', fontWeight: 600,
                     background: type === t.val ? '#fff' : 'transparent',
                     color: type === t.val ? 'var(--accent-dark)' : 'var(--warm-300)',
                   }}>
@@ -147,14 +147,14 @@ export default function AddWindowModal({
 
             <input className="field-input" placeholder="Search…"
               value={search} onChange={e => setSearch(e.target.value)}
-              style={{ fontSize: 13, marginBottom: 8 }} />
+              style={{ fontSize: '0.8125rem', marginBottom: 8 }} />
 
             <div style={{
               border: '1px solid var(--warm-200)', borderRadius: 'var(--radius-sm)',
               maxHeight: 200, overflowY: 'auto', background: '#fff',
             }}>
               {filtered.length === 0 ? (
-                <div style={{ padding: '20px 14px', textAlign: 'center', fontSize: 13, color: 'var(--warm-300)' }}>
+                <div style={{ padding: '20px 14px', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--warm-300)' }}>
                   No {type === 'track' ? 'tracks' : 'blinds'} match
                 </div>
               ) : filtered.map(p => {
@@ -177,10 +177,10 @@ export default function AddWindowModal({
                       {isSel && <CheckIcon size={12} color="#fff" />}
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: isSel ? 700 : 600, color: isSel ? 'var(--accent-dark)' : 'var(--ink)' }}>
+                      <div style={{ fontSize: '0.8125rem', fontWeight: isSel ? 700 : 600, color: isSel ? 'var(--accent-dark)' : 'var(--ink)' }}>
                         {p.name}
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 1 }}>
                         {p.component_count ?? 0} recipe line{p.component_count !== 1 ? 's' : ''}
                       </div>
                     </div>

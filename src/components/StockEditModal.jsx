@@ -24,7 +24,7 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
         <div className="modal-header">
           <div className="modal-title">
             {component.name}
-            {colourName && <span style={{ fontSize: 14, color: 'var(--warm-300)', fontWeight: 400, marginLeft: 8 }}>{colourName}</span>}
+            {colourName && <span style={{ fontSize: '0.875rem', color: 'var(--warm-300)', fontWeight: 400, marginLeft: 8 }}>{colourName}</span>}
           </div>
           <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
@@ -35,7 +35,7 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
           <div style={{
             background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
             padding: '10px 14px', marginBottom: 20,
-            fontSize: 12, color: 'var(--warm-300)',
+            fontSize: '0.75rem', color: 'var(--warm-300)',
           }}>
             {component.supplier && <span>{component.supplier} · </span>}
             {component.supplier_pn && <span>{component.supplier_pn}{colourVariant?.suffix ? `-${colourVariant.suffix}` : ''} · </span>}
@@ -47,8 +47,8 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
               <label className="field-label">Qty on Hand</label>
               <input className="field-input" type="number" step="1" min="0"
                 value={qtyOnHand} onChange={e => setQtyOnHand(e.target.value)}
-                style={{ fontSize: 22, fontWeight: 700, textAlign: 'right' }} />
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+                style={{ fontSize: '1.375rem', fontWeight: 700, textAlign: 'right' }} />
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
                 Current stock level
               </div>
             </div>
@@ -56,8 +56,8 @@ export default function StockEditModal({ open, component, colourVariant, stock, 
               <label className="field-label">Minimum Stock</label>
               <input className="field-input" type="number" step="1" min="0"
                 value={qtyMinimum} onChange={e => setQtyMinimum(e.target.value)}
-                style={{ fontSize: 22, fontWeight: 700, textAlign: 'right' }} />
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
+                style={{ fontSize: '1.375rem', fontWeight: 700, textAlign: 'right' }} />
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 4 }}>
                 Alert + PO below this
               </div>
             </div>

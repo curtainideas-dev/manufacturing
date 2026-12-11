@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react'
-import { PlusIcon, ChevronRightIcon } from '../components/Icons'
+import { useState, useMemo, Fragment } from 'react'
+import { PlusIcon, ChevronRightIcon, PackageDownIcon } from '../components/Icons'
+import { clickable } from '../lib/clickable'
 import { getStock, stockValue, fabricStockValue } from '../lib/stockEngine'
 import { fabricPieces } from '../lib/fabricEngine'
 import { exportStockTakeCSV } from '../lib/exportCSV'
@@ -126,9 +127,9 @@ export default function StockPage({
    * appears as kinds get filled in rather than putting a "no kind yet" rule
    * over an entire page to announce that they haven't been.
    */
-  const renderGrouped = (list, renderItem) => {
+  const renderGrouped = (list, renderItem, wrap = items => items) => {
     const { sections, untagged } = groupByKind(list, kinds)
-    if (sections.length === 0) return list.map(renderItem)
+    if (sections.length === 0) return wrap(list.map(renderItem))
     // Counted in rows rather than components, because a colour is a shelf: a
     // base rail held in three colours is three things to count, and a heading
     // whose number disagrees with the rows beneath it is a small lie.
@@ -137,29 +138,18 @@ export default function StockPage({
       <>
         {sections.map(s => (
           <div key={s.kind}>
-            <SectionHeader emoji="🔀" title={s.kind} count={rowCount(s.list)} tint="var(--blue)" />
-            {s.list.map(renderItem)}
+            <SectionHeader title={s.kind} count={rowCount(s.list)} tint="var(--blue)" />
+            {wrap(s.list.map(renderItem))}
           </div>
         ))}
         {untagged.length > 0 && (
           <>
             <UntaggedDivider count={rowCount(untagged)} />
-            {untagged.map(renderItem)}
+            {wrap(untagged.map(renderItem))}
           </>
         )}
       </>
     )
-  }
-
-  // Status dot based on qty vs minimum
-  const StatusDot = ({ qty, minimum }) => {
-    const min = Number(minimum) || 0
-    const q   = Number(qty) || 0
-    const color = min === 0 ? 'var(--warm-200)'
-      : q <= 0 ? 'var(--danger)'
-      : q <= min ? 'var(--warning)'
-      : 'var(--success)'
-    return <div style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
   }
 
   return (
@@ -167,17 +157,10 @@ export default function StockPage({
       <div className="header">
         <div className="header-title">Stock</div>
         <div className="header-actions">
-          <button
+          <button className="btn btn-sm btn-on-dark"
             onClick={() => exportStockTakeCSV(components, stockMap, stockBars)}
-            title="Export stock-take sheet — expected vs actual, for counting"
-            style={{
-              padding: '6px 12px', fontSize: 13, fontWeight: 600,
-              background: 'rgba(255,255,255,0.15)', color: '#fff',
-              border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 8, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
-            ⬇ Stock Take CSV
+            title="Export stock-take sheet — expected vs actual, for counting">
+            <PackageDownIcon size={15} /> Stock take CSV
           </button>
         </div>
       </div>
@@ -213,12 +196,12 @@ export default function StockPage({
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.7, marginBottom: 4 }}>
                 Total Stock Value
               </div>
-              <div style={{ fontSize: 26, fontWeight: 700 }}>${fmtMoney(value.total)}</div>
+              <div style={{ fontSize: '1.625rem', fontWeight: 700 }}>${fmtMoney(value.total)}</div>
             </div>
-            <div style={{ textAlign: 'right', opacity: 0.75, fontSize: 12, lineHeight: 1.6 }}>
+            <div style={{ textAlign: 'right', opacity: 0.75, fontSize: '0.75rem', lineHeight: 1.6 }}>
               <div>Components ${fmtMoney(value.packs)}</div>
               <div>Tracks &amp; tubes ${fmtMoney(value.bars)}</div>
               <div>Fabric ${fmtMoney(value.fabrics)}</div>
@@ -228,7 +211,7 @@ export default function StockPage({
 
         <div style={{ padding: '12px 16px' }}>
           <input className="field-input" placeholder="Search..."
-            value={search} onChange={e => setSearch(e.target.value)} style={{ fontSize: 14 }} />
+            value={search} onChange={e => setSearch(e.target.value)} style={{ fontSize: '0.875rem' }} />
         </div>
         </>)}
 
@@ -239,57 +222,56 @@ export default function StockPage({
               <div className="card">
                 <div className="empty-state">
                   <div className="empty-icon">📦</div>
-                  <div className="empty-title" style={{ fontSize: 18 }}>No components</div>
+                  <div className="empty-title" style={{ fontSize: '1.125rem' }}>No components</div>
                   <div className="empty-desc">Pack components will appear here</div>
                 </div>
               </div>
             ) : renderGrouped(filterComps(packComponents), c => (
-              <div key={c.id} style={{ marginBottom: 10 }}>
-                <div className="card">
-                  {getRows(c).map((row, i) => {
-                    const stock   = getStock(stockMap, c, row.colour_variant)
-                    const qty     = Number(stock?.qty_on_hand) || 0
-                    const minimum = Number(stock?.qty_minimum) || 0
-                    return (
-                      <div key={i} className="component-item"
-                        onClick={() => onEditStock(row.component, row.colour_variant, stock)}>
-                        <StatusDot qty={qty} minimum={minimum} />
-                        <div className="component-info">
-                          <div className="component-name" style={{ fontSize: 14 }}>
-                            {c.name}
-                            {row.colour_variant && (
-                              <span style={{ fontSize: 12, color: 'var(--warm-300)', fontWeight: 400, marginLeft: 6 }}>
-                                · {row.colour_variant.name}
-                              </span>
-                            )}
-                          </div>
-                          <div className="component-sub">
-                            Min: {minimum} {c.unit}
-                            {!stock?.id && ' · Not set up'}
-                          </div>
-                        </div>
-                        <div className="component-right">
-                          <div style={{
-                            fontSize: 20, fontWeight: 700,
-                            color: qty <= 0 ? 'var(--danger)'
-                              : minimum > 0 && qty <= minimum ? 'var(--warning)'
-                              : 'var(--ink)'
-                          }}>
-                            {fmtQty(qty)}
-                          </div>
-                          <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>{c.unit}</div>
-                        </div>
+              <Fragment key={c.id}>
+                {getRows(c).map((row, i) => {
+                  const stock   = getStock(stockMap, c, row.colour_variant)
+                  const qty     = Number(stock?.qty_on_hand) || 0
+                  const minimum = Number(stock?.qty_minimum) || 0
+                  // Low is the one thing to see on this list, so it colours
+                  // the number itself rather than a dot beside the name.
+                  const level = qty <= 0 && minimum > 0 ? ' low'
+                    : minimum > 0 && qty <= minimum ? ' warn'
+                    : qty <= 0 ? ' zero' : ''
+                  return (
+                    <tr key={i} className="clickable"
+                      {...clickable(() => onEditStock(row.component, row.colour_variant, stock))}>
+                      <td>
+                        <span className="name">{c.name}</span>
+                        {!stock?.id && <span className="sub"> · not set up</span>}
+                      </td>
+                      <td className="muted">{row.colour_variant?.name || ''}</td>
+                      <td className={`num${level}`} style={{ fontWeight: 700 }}>{fmtQty(qty)}</td>
+                      <td className="num muted">{minimum || '—'}</td>
+                      <td className="muted">{c.unit}</td>
+                      <td className="shrink">
                         <AddToPOButton
                           component={c}
                           colourVariant={row.colour_variant}
                           purchaseOrders={purchaseOrders}
                           poLinesMap={poLinesMap}
                           onAddToPO={onAddToPO} />
-                        <ChevronRightIcon size={16} color="var(--warm-200)" style={{ flexShrink: 0 }} />
-                      </div>
-                    )
-                  })}
-                </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </Fragment>
+            ), rows => (
+              <div className="card" style={{ marginBottom: 12 }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Component</th><th>Colour</th>
+                      <th className="num">On hand</th><th className="num">Min</th><th>Unit</th>
+                      <th className="shrink"><span className="sr-only">Order</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>{rows}</tbody>
+                </table>
               </div>
             ))}
           </div>
@@ -302,7 +284,7 @@ export default function StockPage({
               <div className="card">
                 <div className="empty-state">
                   <div className="empty-icon">📏</div>
-                  <div className="empty-title" style={{ fontSize: 18 }}>No bar components</div>
+                  <div className="empty-title" style={{ fontSize: '1.125rem' }}>No bar components</div>
                   <div className="empty-desc">Components with order type "Bar" appear here</div>
                 </div>
               </div>
@@ -345,19 +327,19 @@ export default function StockPage({
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       }}>
                         <div>
-                          <div style={{ fontWeight: 700, fontSize: 15 }}>
+                          <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>
                             {c.name}{colourLabel}
                           </div>
-                          {pn && <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{pn}</div>}
+                          {pn && <div style={{ fontSize: '0.75rem', opacity: 0.65, marginTop: 2 }}>{pn}</div>}
                         </div>
                         <div style={{ textAlign: 'right' }}>
                           {/* With no bar length the full bars contribute an
                               unknown amount, so the total is only honest for
                               the offcuts — say which it is. */}
-                          <div style={{ fontSize: 13, fontWeight: 700 }}>
+                          <div style={{ fontSize: '0.8125rem', fontWeight: 700 }}>
                             {knownLen || fullBars === 0 ? `${fmt(totalAvailableMm)}mm` : '—'}
                           </div>
-                          <div style={{ fontSize: 12, opacity: 0.65 }}>
+                          <div style={{ fontSize: '0.75rem', opacity: 0.65 }}>
                             {knownLen || fullBars === 0 ? 'total available' : 'needs a bar length'}
                           </div>
                         </div>
@@ -370,26 +352,26 @@ export default function StockPage({
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       }}>
                         <div>
-                          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 4 }}>
+                          <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 4 }}>
                             Full Bars {knownLen
                               ? `(${barLenMm.toLocaleString()}mm each)`
                               : '· no bar length set'}
                           </div>
-                          <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                             Min: {minimum} bars
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ textAlign: 'right' }}>
                             <div style={{
-                              fontSize: 28, fontWeight: 700,
+                              fontSize: '1.75rem', fontWeight: 700,
                               color: fullBars <= 0 ? 'var(--danger)'
                                 : minimum > 0 && fullBars <= minimum ? 'var(--warning)'
                                 : 'var(--ink)'
                             }}>
                               {fullBars}
                             </div>
-                            <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>bars</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>bars</div>
                           </div>
                           {/* Receiving adds; a stocktake SETS. Bars only ever
                               had the first, so a count that came back short
@@ -423,7 +405,7 @@ export default function StockPage({
                           alignItems: 'center', justifyContent: 'space-between',
                           borderBottom: offcuts.length > 0 ? '1px solid var(--warm-200)' : 'none',
                         }}>
-                          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)' }}>
+                          <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)' }}>
                             Offcuts ({offcuts.length})
                             {totalOffcutLengthMm > 0 && (
                               <span style={{ fontWeight: 400, marginLeft: 6 }}>
@@ -438,7 +420,7 @@ export default function StockPage({
                         </div>
 
                         {offcuts.length === 0 ? (
-                          <div style={{ padding: '12px 16px', fontSize: 13, color: 'var(--warm-300)' }}>
+                          <div style={{ padding: '12px 16px', fontSize: '0.8125rem', color: 'var(--warm-300)' }}>
                             No offcuts recorded
                           </div>
                         ) : (
@@ -455,16 +437,16 @@ export default function StockPage({
                               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                             >
                               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <span style={{ fontSize: 16 }}>✂️</span>
+                                <span style={{ fontSize: '1rem' }}>✂️</span>
                                 <div>
-                                  <div style={{ fontWeight: 600, fontSize: 13 }}>{bar.label}</div>
-                                  <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                                  <div style={{ fontWeight: 600, fontSize: '0.8125rem' }}>{bar.label}</div>
+                                  <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                                     {bar.length_mm.toLocaleString()}mm
                                   </div>
                                 </div>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <span className="pill pill-blue" style={{ fontSize: 12 }}>
+                                <span className="pill pill-blue" style={{ fontSize: '0.75rem' }}>
                                   {bar.length_mm.toLocaleString()}mm
                                 </span>
                                 <ChevronRightIcon size={14} color="var(--warm-300)" />
@@ -496,7 +478,7 @@ export default function StockPage({
               <div className="card">
                 <div className="empty-state">
                   <div className="empty-icon">🧵</div>
-                  <div className="empty-title" style={{ fontSize: 18 }}>No fabrics</div>
+                  <div className="empty-title" style={{ fontSize: '1.125rem' }}>No fabrics</div>
                   <div className="empty-desc">Components with order type "Fabric" appear here</div>
                 </div>
               </div>
@@ -524,14 +506,14 @@ export default function StockPage({
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       }}>
                         <div>
-                          <div style={{ fontWeight: 700, fontSize: 15 }}>
+                          <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>
                             {c.fabric_code ? `${c.fabric_code} · ` : ''}{c.name}{colourLabel}
                           </div>
-                          {pn && <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{pn}</div>}
+                          {pn && <div style={{ fontSize: '0.75rem', opacity: 0.65, marginTop: 2 }}>{pn}</div>}
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: 13, fontWeight: 700 }}>{totalM2.toFixed(1)}m²</div>
-                          <div style={{ fontSize: 12, opacity: 0.65 }}>
+                          <div style={{ fontSize: '0.8125rem', fontWeight: 700 }}>{totalM2.toFixed(1)}m²</div>
+                          <div style={{ fontSize: '0.75rem', opacity: 0.65 }}>
                             {fmt(totalLengthMm)}mm over {pieces.length} piece{pieces.length !== 1 ? 's' : ''}
                           </div>
                         </div>
@@ -546,7 +528,7 @@ export default function StockPage({
                           alignItems: 'center', justifyContent: 'space-between',
                           borderBottom: pieces.length > 0 ? '1px solid var(--warm-200)' : 'none',
                         }}>
-                          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)' }}>
+                          <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)' }}>
                             Rolls &amp; offcuts ({pieces.length})
                             {widest > 0 && (
                               <span style={{ fontWeight: 400, marginLeft: 6, textTransform: 'none', letterSpacing: 0 }}>
@@ -561,7 +543,7 @@ export default function StockPage({
                         </div>
 
                         {pieces.length === 0 ? (
-                          <div style={{ padding: '12px 16px', fontSize: 13, color: 'var(--warm-300)' }}>
+                          <div style={{ padding: '12px 16px', fontSize: '0.8125rem', color: 'var(--warm-300)' }}>
                             Nothing in stock
                           </div>
                         ) : (
@@ -585,10 +567,10 @@ export default function StockPage({
                                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                               >
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                  <span style={{ fontSize: 16 }}>{isStrip ? '✂️' : '🧵'}</span>
+                                  <span style={{ fontSize: '1rem' }}>{isStrip ? '✂️' : '🧵'}</span>
                                   <div>
-                                    <div style={{ fontWeight: 600, fontSize: 13 }}>{p.label}</div>
-                                    <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
+                                    <div style={{ fontWeight: 600, fontSize: '0.8125rem' }}>{p.label}</div>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)' }}>
                                       {w > 0 ? `${fmt(w)}mm wide` : 'width not set'}
                                       {' · '}
                                       {((w / 1000) * (l / 1000)).toFixed(2)}m²
@@ -597,11 +579,11 @@ export default function StockPage({
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                   {w <= 0 && (
-                                    <span className="pill" style={{ fontSize: 12, background: 'var(--warm-200)', color: 'var(--danger)' }}>
+                                    <span className="pill" style={{ fontSize: '0.75rem', background: 'var(--warm-200)', color: 'var(--danger)' }}>
                                       no width
                                     </span>
                                   )}
-                                  <span className={`pill ${isStrip ? 'pill-blue' : ''}`} style={{ fontSize: 12 }}>
+                                  <span className={`pill ${isStrip ? 'pill-blue' : ''}`} style={{ fontSize: '0.75rem' }}>
                                     {fmt(w)} × {fmt(l)}mm
                                   </span>
                                   <ChevronRightIcon size={14} color="var(--warm-300)" />

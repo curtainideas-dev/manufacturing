@@ -154,10 +154,10 @@ export default function SubmitPO() {
     return (
       <div className="app" style={{ minHeight: '100dvh' }}>
         <Header />
-        <div style={{ padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginTop: 32 }}>
-          <div style={{ fontSize: 56, marginBottom: 12 }}>✅</div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8 }}>Purchase order received</h2>
-          <p style={{ color: 'var(--warm-300)', fontSize: 15, maxWidth: 420, marginBottom: 24 }}>
+        <div className="page page-narrow" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginTop: 32 }}>
+          <div style={{ fontSize: '3.5rem', marginBottom: 12 }}>✅</div>
+          <h2 style={{ fontSize: '1.375rem', fontWeight: 700, marginBottom: 8 }}>Purchase order received</h2>
+          <p style={{ color: 'var(--warm-300)', fontSize: '0.9375rem', maxWidth: 420, marginBottom: 24 }}>
             Thanks{form.submitted_by ? `, ${form.submitted_by}` : ''}. Your PO has been submitted to
             Curtain Ideas and a job has been created. The team will be in touch if anything’s needed.
           </p>
@@ -171,11 +171,13 @@ export default function SubmitPO() {
   return (
     <div className="app" style={{ minHeight: '100dvh' }}>
       <Header />
-      <div style={{ padding: 16, maxWidth: 560, margin: '0 auto', width: '100%' }}>
-        <p style={{ color: 'var(--warm-300)', fontSize: 14, margin: '4px 4px 16px' }}>
+      <div className="page page-mid">
+        <p style={{ color: 'var(--warm-300)', fontSize: 'var(--text-base)', margin: '4px 4px 16px' }}>
           Attach your purchase order PDF and fill in the details below. We’ll create the job automatically.
         </p>
 
+        {/* The PDF beside the details on a laptop; stacked on a narrow window. */}
+        <div className="submit-grid">
         {/* Drop zone */}
         <input ref={fileRef} type="file" accept="application/pdf" style={{ display: 'none' }} onChange={onInputChange} />
         <div
@@ -183,24 +185,24 @@ export default function SubmitPO() {
           onDragOver={(e) => e.preventDefault()}
           onDrop={onDrop}
           style={{
-            border: `2px dashed ${file ? 'var(--accent)' : (tried ? '#fca5a5' : 'var(--warm-200)')}`,
+            border: `2px dashed ${file ? 'var(--accent)' : (tried ? 'var(--danger-border)' : 'var(--warm-200)')}`,
             borderRadius: 'var(--radius)', background: file ? 'var(--accent-bg)' : '#fff',
-            padding: '28px 20px', textAlign: 'center', cursor: 'pointer', marginBottom: 16,
-            transition: 'all 0.15s',
+            padding: '28px 20px', textAlign: 'center', cursor: 'pointer',
+            transition: 'all 0.15s', display: 'flex', flexDirection: 'column', justifyContent: 'center',
           }}
         >
-          <div style={{ fontSize: 34, marginBottom: 6 }}>{file ? '📄' : '📎'}</div>
+          <div style={{ fontSize: '2.125rem', marginBottom: 6 }}>{file ? '📄' : '📎'}</div>
           {file ? (
             <>
-              <div style={{ fontWeight: 600, fontSize: 15, wordBreak: 'break-word' }}>{file.name}</div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 3 }}>
-                Tap to choose a different file
+              <div style={{ fontWeight: 600, fontSize: '0.9375rem', wordBreak: 'break-word' }}>{file.name}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 3 }}>
+                Click to choose a different file
               </div>
             </>
           ) : (
             <>
-              <div style={{ fontWeight: 600, fontSize: 15 }}>Tap to attach PO PDF</div>
-              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 3 }}>or drag &amp; drop · PDF, max {MAX_MB}MB</div>
+              <div style={{ fontWeight: 600, fontSize: '0.9375rem' }}>Click to attach the PO PDF</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--warm-300)', marginTop: 3 }}>or drag &amp; drop · PDF, max {MAX_MB}MB</div>
             </>
           )}
         </div>
@@ -211,7 +213,7 @@ export default function SubmitPO() {
             <input className="field-input" value={form.customer_name}
               onChange={e => setField('customer_name', e.target.value)}
               placeholder="e.g. Johnson Residence"
-              style={flag('customer_name') ? { outline: '1.5px solid #fca5a5', outlineOffset: 2 } : undefined} />
+              style={flag('customer_name') ? { outline: '1.5px solid var(--danger-border)', outlineOffset: 2 } : undefined} />
           </Field>
 
           {/* What kind of order this is. Asked rather than worked out from the
@@ -220,7 +222,7 @@ export default function SubmitPO() {
           <Field label="Tracks or blinds" required>
             <div style={{
               display: 'flex', gap: 8,
-              outline: flag('product_type') ? '1.5px solid #fca5a5' : 'none',
+              outline: flag('product_type') ? '1.5px solid var(--danger-border)' : 'none',
               outlineOffset: 3, borderRadius: 9,
             }}>
               {ORDER_TYPES.map(t => {
@@ -230,12 +232,12 @@ export default function SubmitPO() {
                     onClick={() => setField('product_type', t.val)}
                     style={{
                       flex: 1, padding: '12px 8px', borderRadius: 9, cursor: 'pointer',
-                      fontSize: 14, fontWeight: 600,
+                      fontSize: '0.875rem', fontWeight: 600,
                       border: `1.5px solid ${on ? 'var(--accent)' : 'var(--warm-200)'}`,
                       background: on ? 'var(--accent-bg)' : '#fff',
                       color: on ? 'var(--accent-dark)' : 'var(--ink)',
                     }}>
-                    <span style={{ fontSize: 18, marginRight: 6 }}>{t.emoji}</span>
+                    <span style={{ fontSize: '1.125rem', marginRight: 6 }}>{t.emoji}</span>
                     {t.label}
                   </button>
                 )
@@ -254,13 +256,10 @@ export default function SubmitPO() {
             </Field>
           </div>
         </div>
+        </div>
 
         {tried && (missing.length > 0 || !file) && (
-          <div style={{
-            background: 'var(--danger-bg)', borderLeft: '3px solid var(--danger)',
-            borderRadius: 'var(--radius-sm)', padding: '10px 12px', marginTop: 12,
-            fontSize: 12.5, fontWeight: 600, color: 'var(--danger)',
-          }}>
+          <div className="notice notice-danger" style={{ marginTop: 12, fontWeight: 600 }}>
             {[...(file ? [] : ['PO PDF']), ...missing].join(', ')} still needed.
           </div>
         )}
@@ -294,10 +293,7 @@ function Field({ label, children, last, required }) {
       <label className="field-label">
         {label}
         {required && (
-          <span style={{
-            fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px',
-            borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)',
-          }}>required</span>
+          <span className="tag tag-red" style={{ marginLeft: 6, textTransform: 'none', letterSpacing: 0 }}>required</span>
         )}
       </label>
       {children}
