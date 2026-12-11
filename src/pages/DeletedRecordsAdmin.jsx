@@ -52,13 +52,13 @@ export default function DeletedRecordsAdmin({
           <div className="component-avatar" style={{ fontSize: 16, flexShrink: 0 }}>{meta.emoji}</div>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontSize: 13.5, fontWeight: 600 }}>{rec.label || '(no label)'}</div>
-            <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
               {meta.name}
               {extra ? ` · ${extra}` : ''}
               {' · deleted '}{when(rec.deleted_at)}
             </div>
             {rec.restored_at && (
-              <div style={{ fontSize: 11, color: 'var(--success)', marginTop: 2, fontWeight: 600 }}>
+              <div style={{ fontSize: 12, color: 'var(--success)', marginTop: 2, fontWeight: 600 }}>
                 Restored {when(rec.restored_at)}
               </div>
             )}
@@ -66,7 +66,7 @@ export default function DeletedRecordsAdmin({
           <button onClick={() => setOpenId(isOpen ? null : rec.id)}
             style={{
               background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0,
-              fontSize: 11.5, fontWeight: 600, color: 'var(--warm-300)', padding: 4,
+              fontSize: 12, fontWeight: 600, color: 'var(--warm-300)', padding: 4,
             }}>
             {isOpen ? 'Hide' : 'Details'}
           </button>
@@ -82,7 +82,7 @@ export default function DeletedRecordsAdmin({
         {isOpen && (
           <pre style={{
             margin: 0, padding: '10px 14px 14px', background: 'var(--warm-100)',
-            fontSize: 10.5, lineHeight: 1.45, overflowX: 'auto',
+            fontSize: 12, lineHeight: 1.45, overflowX: 'auto',
             color: 'var(--warm-300)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
           }}>{JSON.stringify(rec.payload, null, 2)}</pre>
         )}

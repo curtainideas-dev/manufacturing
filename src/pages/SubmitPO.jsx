@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useToast, ToastContainer } from '../hooks/useToast.jsx'
+import { errText } from '../lib/errText'
 
 /**
  * The public portal a rep submits a purchase order through.
@@ -139,7 +140,7 @@ export default function SubmitPO() {
       if (form.submitted_by.trim()) saveName(form.submitted_by.trim())
       setDone(true)
     } catch (err) {
-      showToast(err.message || 'Submission failed — please try again', 'error')
+      showToast(errText(err, 'Submission failed — please try again'), 'error')
     }
     setSubmitting(false)
   }
@@ -294,7 +295,7 @@ function Field({ label, children, last, required }) {
         {label}
         {required && (
           <span style={{
-            fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px',
+            fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px',
             borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)',
           }}>required</span>
         )}

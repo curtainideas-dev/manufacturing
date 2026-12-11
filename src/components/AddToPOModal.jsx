@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
 import { orderUnitInfo, suggestReorderQty, poDisplayNumber } from '../lib/poEngine'
+import ModalOverlay from './Modal'
 
 /**
  * Put one stock line on a purchase order, from the stock page.
@@ -52,7 +53,7 @@ export default function AddToPOModal({
     : null
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-handle" />
         <div className="modal-header">
@@ -62,7 +63,7 @@ export default function AddToPOModal({
               {supplier?.name || 'No supplier'}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -92,7 +93,7 @@ export default function AddToPOModal({
                 ? `New draft order for ${supplier?.name || 'this supplier'}`
                 : `${poDisplayNumber(po)} · draft`}
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
               {willCreate
                 ? 'No order is open for them, so one will be started with this line on it.'
                 : existingQty > 0
@@ -111,7 +112,7 @@ export default function AddToPOModal({
               onFocus={e => e.target.select()}
               autoFocus
               style={{ fontSize: 36, fontWeight: 700, textAlign: 'right' }} />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
               Ordered as {unitWord}s, the way {supplier?.name || 'the supplier'} sells it
               {shelfQty ? ` — ${shelfQty} on the shelf` : ''}
             </div>
@@ -131,7 +132,7 @@ export default function AddToPOModal({
           )}
 
           {info.price === 0 && (
-            <div style={{ marginTop: 12, fontSize: 11.5, color: 'var(--warning)', lineHeight: 1.5 }}>
+            <div style={{ marginTop: 12, fontSize: 12, color: 'var(--warning)', lineHeight: 1.5 }}>
               ⚠️ No {unitWord} price set on this component, so the line will total $0.
               Set one in the component library if the order needs a value.
             </div>
@@ -147,6 +148,6 @@ export default function AddToPOModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

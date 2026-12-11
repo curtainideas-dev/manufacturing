@@ -4,6 +4,7 @@ import { exportComponentsCSV } from '../lib/exportCSV'
 import { exportComponentLabels } from '../lib/exportLabels'
 import ComponentLabelsModal from '../components/ComponentLabelsModal'
 import SectionHeader, { UntaggedDivider } from '../components/SectionHeader'
+import { clickable } from '../lib/clickable'
 
 /**
  * The library reads two ways, and both are worth having.
@@ -40,7 +41,7 @@ const AVATAR_BG = {
 function ComponentRow({ c, supplierName, usedIn, showKind, onEdit }) {
   const meta = typeMeta(c)
   return (
-    <div className="component-item" onClick={() => onEdit(c)}>
+    <div className="component-item" {...clickable(() => onEdit(c))}>
       <div className="component-avatar" style={{ background: AVATAR_BG[meta.id], fontSize: 18 }}>
         {meta.emoji}
       </div>
@@ -50,7 +51,7 @@ function ComponentRow({ c, supplierName, usedIn, showKind, onEdit }) {
           {/* Only outside a kind section, where the heading already says it. */}
           {showKind && c.kind && (
             <span style={{
-              fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
+              fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 6px',
               borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)',
             }}>{c.kind}</span>
           )}
@@ -65,7 +66,7 @@ function ComponentRow({ c, supplierName, usedIn, showKind, onEdit }) {
             ? ` · ${c.fabric_code || '?'} · ${(c.roll_widths || []).join(' / ') || '?'}mm rolls`
             : ''}
         </div>
-        <div style={{ fontSize: 11, marginTop: 3, color: usedIn > 0 ? 'var(--accent)' : 'var(--warm-300)' }}>
+        <div style={{ fontSize: 12, marginTop: 3, color: usedIn > 0 ? 'var(--accent)' : 'var(--warm-300)' }}>
           {usedIn > 0
             ? `Used in ${usedIn} product${usedIn !== 1 ? 's' : ''}`
             : 'Not used in any product'}
@@ -285,7 +286,7 @@ export default function ComponentLibrary({ components, suppliers, componentUsage
         )}
       </div>
 
-      <button className="fab" onClick={onAdd}><PlusIcon size={26} /></button>
+      <button className="fab" onClick={onAdd} aria-label="Add component" title="Add component"><PlusIcon size={26} /></button>
     </>
   )
 }

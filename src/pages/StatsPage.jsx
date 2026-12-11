@@ -3,6 +3,7 @@ import DraftInput from '../components/DraftInput'
 import InfoTip from '../components/InfoTip'
 import { stageOf } from '../lib/jobStages'
 import { PERIODS, TYPES, statRows, filterRows, summarise, byType, series } from '../lib/jobStats'
+import { clickable } from '../lib/clickable'
 
 const money  = (n) => n == null ? '—' : `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-AU', { maximumFractionDigits: 0 })}`
 const money2 = (n) => n == null ? '—' : `${n < 0 ? '−' : ''}$${Math.abs(Number(n)).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -126,7 +127,7 @@ function Section({ title, tip, children, right }) {
 
 function JobLine({ r, onOpen, right }) {
   return (
-    <div className="component-item" onClick={() => onOpen(r.job)} style={{ gap: 10 }}>
+    <div className="component-item" {...clickable(() => onOpen(r.job))} style={{ gap: 10 }}>
       <div className="component-info">
         <div className="component-name">{r.job.customer_name || 'Untitled job'}</div>
         <div className="component-sub">{r.job.job_number ? `#${r.job.job_number} · ` : ''}{fmtDate(r.date)} · {stageOf(r.job.status).label}</div>

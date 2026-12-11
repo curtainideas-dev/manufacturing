@@ -141,7 +141,7 @@ function NumField({ label, hint, value, onChange, suffix = 'cm' }) {
         )}
       </div>
       {hint && (
-        <div style={{ fontSize: 11.5, color: 'var(--warm-300)', lineHeight: 1.4, marginTop: 5 }}>
+        <div style={{ fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.4, marginTop: 5 }}>
           {hint}
         </div>
       )}
@@ -150,7 +150,7 @@ function NumField({ label, hint, value, onChange, suffix = 'cm' }) {
 }
 
 const Sub = ({ children }) => (
-  <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>{children}</div>
+  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>{children}</div>
 )
 
 const B = ({ children }) => <b style={{ color: 'var(--ink)' }}>{children}</b>
@@ -262,7 +262,7 @@ export default function RomanBlinds() {
                       style={{ flex: 1, padding: '10px 6px', fontSize: 12 }}
                     >
                       {t.label}
-                      <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2 }}>
+                      <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>
                         {cm(a[t.pocketKey])}cm pocket
                       </div>
                     </button>
@@ -432,7 +432,7 @@ export default function RomanBlinds() {
                 </div>
 
                 <div style={{ padding: '0 14px 14px' }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 8 }}>
                     Main panel options
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -463,7 +463,7 @@ export default function RomanBlinds() {
                     )}
                   </div>
                   {result.forced && (
-                    <div style={{ fontSize: 11.5, color: 'var(--warning)', marginTop: 8 }}>
+                    <div style={{ fontSize: 12, color: 'var(--warning)', marginTop: 8 }}>
                       {result.mainPanels} main panels chosen by hand — not the closest to the middle of the range.
                     </div>
                   )}
@@ -501,7 +501,7 @@ export default function RomanBlinds() {
                         {['', 'Top', 'Fold', 'Bottom', 'Panel above'].map((h, i) => (
                           <th key={i} style={{
                             padding: '9px 10px', textAlign: i === 0 ? 'left' : 'right',
-                            fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase',
+                            fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
                             letterSpacing: '0.06em', color: '#fff', whiteSpace: 'nowrap',
                           }}>
                             {h}
@@ -519,7 +519,7 @@ export default function RomanBlinds() {
                           <td style={td({ bold: true })}>{cm(p.foldMm)}</td>
                           <td style={td()}>{cm(p.bottomMm)}</td>
                           <td style={td({ grey: true })}>
-                            {cm(p.panelAboveMm)} <span style={{ fontSize: 11 }}>{p.panelAboveLabel.toLowerCase()}</span>
+                            {cm(p.panelAboveMm)} <span style={{ fontSize: 12 }}>{p.panelAboveLabel.toLowerCase()}</span>
                           </td>
                         </tr>
                       ))}
@@ -531,7 +531,7 @@ export default function RomanBlinds() {
                     </tbody>
                   </table>
                 </div>
-                <div style={{ padding: '12px 14px', fontSize: 11.5, color: 'var(--warm-300)', lineHeight: 1.5, background: '#fff' }}>
+                <div style={{ padding: '12px 14px', fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.5, background: '#fff' }}>
                   Every figure is measured from the top cut edge of the flat fabric. For each
                   pocket, fold on the <b>fold</b> line, bring the <b>top</b> and <b>bottom</b> lines
                   together and stitch. Each pocket uses {cm(pocketMm)}cm of fabric, which is why the
@@ -600,7 +600,7 @@ function RefRow({ label, value, note }) {
     <tr style={{ borderTop: '1px solid var(--warm-200)', background: 'var(--warm-100)' }}>
       <td style={td({ bold: true, left: true })}>{label}</td>
       <td style={td({ bold: true })} colSpan={3}>{cm(value)}</td>
-      <td style={td({ grey: true })}><span style={{ fontSize: 11 }}>{note}</span></td>
+      <td style={td({ grey: true })}><span style={{ fontSize: 12 }}>{note}</span></td>
     </tr>
   )
 }

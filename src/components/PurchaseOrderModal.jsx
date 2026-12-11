@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 export default function PurchaseOrderModal({ open, suppliers, onClose, onCreate, creating }) {
   const [supplierId, setSupplierId] = useState('')
@@ -10,12 +11,12 @@ export default function PurchaseOrderModal({ open, suppliers, onClose, onCreate,
   }, [open])
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">New Purchase Order</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -46,6 +47,6 @@ export default function PurchaseOrderModal({ open, suppliers, onClose, onCreate,
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

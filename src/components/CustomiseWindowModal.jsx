@@ -3,6 +3,7 @@ import { XIcon } from './Icons'
 import { resolveAnswers, isOptionVisible, missingAnswers, resolveRecipe, applySubstitutions, calcWindowBOM, fabricLineFor, buildFabricSelection, jobRoleSlots, fmt } from '../lib/bomEngine'
 import { allFabrics, categoryForFabric, fabricSqmRate } from '../lib/fabricEngine'
 import { getStock } from '../lib/stockEngine'
+import ModalOverlay from './Modal'
 
 /**
  * Step 2 of adding a window — the answers that decide what actually gets built.
@@ -147,7 +148,7 @@ export default function CustomiseWindowModal({
     (option.choices || []).find(c => String(c.value) === String(value))?.label || value
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay onClose={onClose}>
       <div className="modal">
         <div className="modal-header">
           <div>
@@ -156,7 +157,7 @@ export default function CustomiseWindowModal({
               {widthMm} × {dropMm} mm
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -166,7 +167,7 @@ export default function CustomiseWindowModal({
             <div className="field">
               <label className="field-label">
                 Fabric
-                <span style={{ fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>
+                <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>
               </label>
 
               {(
@@ -185,7 +186,7 @@ export default function CustomiseWindowModal({
                     ))}
                   </select>
                   {fabricChoices.length === 0 && (
-                    <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 5 }}>
+                    <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
                       No fabrics in the component library yet.
                     </div>
                   )}
@@ -212,7 +213,7 @@ export default function CustomiseWindowModal({
                   )}
 
                   {selectedFabric && (
-                    <div style={{ fontSize: 11, marginTop: 6, color: category ? 'var(--warm-300)' : 'var(--warning)' }}>
+                    <div style={{ fontSize: 12, marginTop: 6, color: category ? 'var(--warm-300)' : 'var(--warning)' }}>
                       Costs ${fabricSqmRate(selectedFabric).toFixed(2)}/m²
                       {category
                         ? ` · sells on the ${category.name || category.code} price list`
@@ -243,7 +244,7 @@ export default function CustomiseWindowModal({
                 <label className="field-label">
                   {slot.role}
                   {slot.changed && (
-                    <span style={{ fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>
                       changed
                     </span>
                   )}
@@ -284,7 +285,7 @@ export default function CustomiseWindowModal({
                           }}>
                           {v.name}
                           {qty !== null && (
-                            <div style={{ fontSize: 10, fontWeight: 500, color: qty <= 0 ? 'var(--danger)' : 'var(--warm-300)', marginTop: 2 }}>
+                            <div style={{ fontSize: 12, fontWeight: 500, color: qty <= 0 ? 'var(--danger)' : 'var(--warm-300)', marginTop: 2 }}>
                               {qty % 1 === 0 ? qty : qty.toFixed(2)} on hand
                             </div>
                           )}
@@ -294,7 +295,7 @@ export default function CustomiseWindowModal({
                   </div>
                 )}
 
-                <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: '2px 8px' }}>
+                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: '2px 8px' }}>
                   {partMaker && <span>{partMaker}</span>}
                   {colours.length === 0 && onHand !== null && (
                     <span style={{ color: short ? 'var(--danger)' : undefined }}>
@@ -317,13 +318,13 @@ export default function CustomiseWindowModal({
                   <div style={{
                     background: 'var(--warning-bg)', borderLeft: '3px solid var(--warning)',
                     borderRadius: 'var(--radius-sm)', padding: '8px 11px', marginTop: 7,
-                    fontSize: 11.5, color: 'var(--warning)', fontWeight: 600,
+                    fontSize: 12, color: 'var(--warning)', fontWeight: 600,
                   }}>
                     None on hand — this will need ordering.
                   </div>
                 )}
                 {mismatch && (
-                  <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 6 }}>
+                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6 }}>
                     Fabric is {fabricMaker}, this is {partMaker} — check the colour is one
                     they actually make.
                   </div>
@@ -357,12 +358,12 @@ export default function CustomiseWindowModal({
                     <div style={{ fontSize: 12.5, fontWeight: 600 }}>
                       {o.name}: {labelFor(o, value)}
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                       Decided by {parent?.name || 'another answer'}
                     </div>
                   </div>
                   <span style={{
-                    fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 4,
+                    fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 4,
                     background: '#fff', color: 'var(--warm-300)',
                   }}>automatic</span>
                 </div>
@@ -376,7 +377,7 @@ export default function CustomiseWindowModal({
                 <div className="field" key={o.id}>
                   <label className="field-label">
                     {o.name}
-                    {o.spec_only && <span style={{ fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec</span>}
+                    {o.spec_only && <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec</span>}
                   </label>
                   <input className="field-input" type="number" min="0" step="0.5"
                     value={value ?? ''} placeholder="0"
@@ -391,8 +392,8 @@ export default function CustomiseWindowModal({
               <div className="field" key={o.id}>
                 <label className="field-label">
                   {o.name}
-                  {unanswered && <span style={{ fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>}
-                  {o.spec_only && <span style={{ fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec</span>}
+                  {unanswered && <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--danger-bg)', color: 'var(--danger)' }}>required</span>}
+                  {o.spec_only && <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-bg)', color: 'var(--blue)' }}>spec</span>}
                 </label>
                 <div style={{
                   display: 'flex', gap: 6, flexWrap: 'wrap',
@@ -438,10 +439,10 @@ export default function CustomiseWindowModal({
             padding: '11px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
                 Cost
               </div>
-              <div style={{ fontSize: 11, opacity: 0.6, marginTop: 1 }}>
+              <div style={{ fontSize: 12, opacity: 0.6, marginTop: 1 }}>
                 {bom.length} component{bom.length === 1 ? '' : 's'}
               </div>
             </div>
@@ -461,6 +462,6 @@ export default function CustomiseWindowModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon, TrashIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 /**
  * One of the places goods can be sent.
@@ -26,12 +27,12 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
   const valid = form.label.trim() && form.address.trim()
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">{address ? 'Edit Address' : 'Add Address'}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -42,7 +43,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
             <input className="field-input" value={form.label} autoFocus
               onChange={e => set('label', e.target.value)}
               placeholder="e.g. Workshop, Warehouse" />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
               What this place is called when you pick it on an order. Not printed.
             </div>
           </div>
@@ -53,7 +54,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
               onChange={e => set('address', e.target.value)}
               placeholder={'123 Example Street\nSuburb VIC 3000'}
               style={{ resize: 'vertical', fontFamily: 'inherit' }} />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
               Printed on the order exactly as typed, line breaks kept.
             </div>
           </div>
@@ -63,7 +64,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
             <input className="field-input" value={form.note || ''}
               onChange={e => set('note', e.target.value)}
               placeholder="e.g. Deliveries 7am-3pm, rear roller door" />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
               Printed under this address. Standing instructions for this place only.
             </div>
           </div>
@@ -77,7 +78,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
               style={{ marginTop: 2, flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: 13.5, fontWeight: 600 }}>Use this by default</div>
-              <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.45 }}>
                 New orders deliver here unless another address is picked. Only one
                 address can be the default — setting this one clears the other.
               </div>
@@ -90,7 +91,7 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
               <button className="btn btn-danger btn-block" onClick={() => onDelete(address.id)}>
                 <TrashIcon size={15} /> Delete Address
               </button>
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.45 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.45 }}>
                 Orders already sent to this address go back to the default one.
               </div>
             </>
@@ -105,6 +106,6 @@ export default function AddressModal({ open, address, onClose, onSave, onDelete,
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

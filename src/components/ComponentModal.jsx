@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { XIcon, TrashIcon, PlusIcon } from './Icons'
 import { sortedCategories, fabricSqmRate } from '../lib/fabricEngine'
+import ModalOverlay from './Modal'
 
 const UNITS = ['each', 'metres', 'mm', 'm²', 'hours']
 
@@ -149,12 +150,12 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
   }
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">{isEditing ? 'Edit Component' : 'Add Component'}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -208,11 +209,11 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
               ))}
             </select>
             {kinds.length === 0 && (
-              <div style={{ fontSize: 11, color: 'var(--warning)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--warning)', marginTop: 4 }}>
                 No kinds defined yet — add them under Admin → Component Kinds.
               </div>
             )}
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 6 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6 }}>
               What this part is, whoever uses it. It groups the library, and decides which
               parts are offered in place of each other.
               {form.kind && kinds.find(k => k.name === form.kind)?.ask_on_job
@@ -263,7 +264,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                 <div style={{ fontSize: 13, fontWeight: 700, color: form.order_type === ot.val ? 'var(--accent-dark)' : 'var(--ink)' }}>
                   {ot.label}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>{ot.note}</div>
+                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>{ot.note}</div>
               </button>
             ))}
           </div>
@@ -271,14 +272,14 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
           {/* Labour pricing — just a direct hourly rate */}
           {form.order_type === 'labour' && (
             <div style={{ background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)', padding: 14, marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
                 Labour Rate
               </div>
               <div>
                 <label className="field-label">Hourly Rate ($)</label>
                 <input className="field-input" type="number" step="0.01" min="0"
                   value={form.unit_cost} onChange={e => set('unit_cost', e.target.value)} />
-                <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 8 }}>
+                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 8 }}>
                   Hours per unit are set in the product recipe formula
                 </div>
               </div>
@@ -288,7 +289,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
           {/* Pack pricing */}
           {form.order_type === 'pack' && (
             <div style={{ background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)', padding: 14, marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
                 Pack Pricing
               </div>
               <div className="grid-2">
@@ -303,7 +304,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                     value={form.pack_qty} onChange={e => set('pack_qty', e.target.value)} />
                 </div>
               </div>
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 8 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 8 }}>
                 Unit cost = ${Number(form.pack_price).toFixed(2)} ÷ {Number(form.pack_qty)} = <strong>${derivedUnitCost.toFixed(4)}</strong> per {form.unit}
               </div>
             </div>
@@ -312,7 +313,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
           {/* Bar pricing */}
           {form.order_type === 'bar' && (
             <div style={{ background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)', padding: 14, marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
                 Bar / Length Pricing
               </div>
               <div className="grid-2">
@@ -328,7 +329,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                     value={form.bar_price} onChange={e => set('bar_price', e.target.value)} />
                 </div>
               </div>
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 8 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 8 }}>
                 Unit cost = ${Number(form.bar_price).toFixed(2)} ÷ {Number(form.bar_length_mm)}mm × 1000 = <strong>${derivedUnitCost.toFixed(4)}</strong> per metre
               </div>
             </div>
@@ -338,7 +339,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
               are both per width. Several rows share a fabric code. */}
           {form.order_type === 'fabric' && (
             <div style={{ background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)', padding: 14, marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--warm-300)', marginBottom: 12 }}>
                 Fabric
               </div>
               <div className="grid-2" style={{ marginBottom: 12 }}>
@@ -370,7 +371,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                 <input className="field-input" type="number" step="0.01" min="0"
                   value={form.unit_cost} onChange={e => set('unit_cost', e.target.value)}
                   style={{ textAlign: 'right', maxWidth: '50%' }} />
-                <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 6 }}>
+                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6 }}>
                   What we pay per square metre, as the supplier lists it — one figure
                   whatever width the roll is. This is the cost side; what it SELLS for
                   comes from the category above.
@@ -409,7 +410,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                 <button type="button" className="btn btn-secondary btn-sm" onClick={addWidth}>Add</button>
               </div>
 
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 10, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 10, lineHeight: 1.5 }}>
                 One row per fabric, however many widths it comes in. These widths are what
                 can be ordered: a job is laid out on each and cut from the one that wastes
                 least, and an order line picks one. Each roll records its own width when it arrives.
@@ -425,7 +426,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
               <label className="field-label">
                 Discount (%)
                 {supplierDiscount > 0 && componentDiscount === supplierDiscount && (
-                  <span style={{ fontSize: 10, color: 'var(--accent)', marginLeft: 6, fontWeight: 400 }}>
+                  <span style={{ fontSize: 12, color: 'var(--accent-text)', marginLeft: 6, fontWeight: 400 }}>
                     from supplier
                   </span>
                 )}
@@ -433,11 +434,11 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
               <input className="field-input" type="number" step="0.1" min="0" max="100"
                 value={form.discount} onChange={e => set('discount', e.target.value)} />
               {supplierDiscount > 0 && (
-                <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
                   Supplier default: {supplierDiscount}%
                   {componentDiscount !== supplierDiscount && (
                     <button onClick={() => set('discount', supplierDiscount)}
-                      style={{ marginLeft: 8, fontSize: 11, color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
+                      style={{ marginLeft: 8, fontSize: 12, color: 'var(--accent-text)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
                       Reset
                     </button>
                   )}
@@ -453,7 +454,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                   fontSize: 15, fontWeight: 700, color: 'var(--success)'
                 }}>
                   ${discountedCost.toFixed(4)}
-                  <span style={{ fontSize: 11, fontWeight: 400, marginLeft: 4 }}>per {form.unit}</span>
+                  <span style={{ fontSize: 12, fontWeight: 400, marginLeft: 4 }}>per {form.unit}</span>
                 </div>
               </div>
             )}
@@ -463,7 +464,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
           {/* Colour variants */}
           <div className="field" style={{ marginBottom: 8 }}>
             <label className="field-label">Colour Variants</label>
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginBottom: 8 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 8 }}>
               Each variant appends a suffix to the base part no. — e.g. ACM-BKT-<strong>WHT</strong>
             </div>
             {form.colour_variants.map((v, i) => (
@@ -475,11 +476,11 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                 <div style={{ width: 28, height: 28, borderRadius: 6, background: colourPreview(v.name), border: '1px solid var(--warm-200)', flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 600, fontSize: 13 }}>{v.name}</div>
-                  <div style={{ fontSize: 11, color: 'var(--warm-300)', fontFamily: 'monospace' }}>
+                  <div style={{ fontSize: 12, color: 'var(--warm-300)', fontFamily: 'monospace' }}>
                     {form.supplier_pn ? `${form.supplier_pn}-` : ''}{v.suffix}
                   </div>
                 </div>
-                <button onClick={() => removeColour(i)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+                <button aria-label="Close" onClick={() => removeColour(i)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
                   <XIcon size={16} />
                 </button>
               </div>
@@ -493,7 +494,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
                 placeholder="Suffix"
                 value={newColourSuffix} onChange={e => setNewColourSuffix(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addColour()} />
-              <button className="btn btn-secondary btn-sm" onClick={addColour}
+              <button className="btn btn-secondary btn-sm" onClick={addColour} aria-label="Add colour" title="Add colour"
                 disabled={!newColourName.trim() || !newColourSuffix.trim()}>
                 <PlusIcon size={14} />
               </button>
@@ -524,7 +525,7 @@ export default function ComponentModal({ open, component, suppliers, fabricCateg
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 

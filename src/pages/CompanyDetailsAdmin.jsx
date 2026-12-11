@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ChevronRightIcon, PlusIcon } from '../components/Icons'
+import { clickable } from '../lib/clickable'
 
 /**
  * Who we are, for documents that leave the building.
@@ -65,7 +66,7 @@ export default function CompanyDetailsAdmin({
                   placeholder={f.placeholder}
                   onChange={e => set(f.key, e.target.value)} />
                 {f.hint && (
-                  <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>{f.hint}</div>
+                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>{f.hint}</div>
                 )}
               </div>
             ))}
@@ -77,7 +78,7 @@ export default function CompanyDetailsAdmin({
                 placeholder={'123 Example Street\nSuburb VIC 3000'}
                 onChange={e => set('address', e.target.value)}
                 style={{ resize: 'vertical', fontFamily: 'inherit' }} />
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
                 Line breaks are kept and printed as typed.
               </div>
             </div>
@@ -91,7 +92,7 @@ export default function CompanyDetailsAdmin({
 
           <div className="divider" />
 
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
             Delivery addresses
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--warm-300)', marginBottom: 12, lineHeight: 1.5 }}>
@@ -121,7 +122,7 @@ export default function CompanyDetailsAdmin({
                     </div>
                   </div>
                 ) : list.map(a => (
-                  <div key={a.id} className="component-item" onClick={() => onEditAddress(a)}>
+                  <div key={a.id} className="component-item" {...clickable(() => onEditAddress(a))}>
                     <div className="component-avatar" style={{ fontSize: 16 }}>📍</div>
                     <div className="component-info">
                       <div className="component-name">

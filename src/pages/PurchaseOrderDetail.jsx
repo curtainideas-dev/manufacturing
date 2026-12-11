@@ -39,7 +39,7 @@ function TextCell({ value, placeholder, disabled, onCommit, style }) {
       onBlur={commit}
       onKeyDown={e => {
         if (e.key === 'Enter') e.currentTarget.blur()
-        if (e.key === 'Escape') { setDraft(value || ''); e.currentTarget.blur() }
+        if (e.key === 'Escape') { e.preventDefault(); setDraft(value || ''); e.currentTarget.blur() }
       }}
       style={style} />
   )
@@ -156,7 +156,7 @@ export default function PurchaseOrderDetail({
             </div>
 
             {isPickup ? (
-              <div style={{ fontSize: 11.5, color: 'var(--warm-300)', lineHeight: 1.45 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.45 }}>
                 We collect from {supplier?.name || 'the supplier'}. The order prints
                 as a pickup, with no delivery address on it.
               </div>
@@ -174,14 +174,14 @@ export default function PurchaseOrderDetail({
                 {/* The address as it will print, so it is proof-read here
                     rather than on the PDF after it has gone. */}
                 <div style={{
-                  fontSize: 11.5, color: 'var(--warm-300)', marginTop: 6,
+                  fontSize: 12, color: 'var(--warm-300)', marginTop: 6,
                   lineHeight: 1.45, whiteSpace: 'pre-line',
                 }}>
                   {[shipTo?.address, shipTo?.note].filter(Boolean).join('\n')}
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: 11.5, color: 'var(--warm-300)', lineHeight: 1.45 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', lineHeight: 1.45 }}>
                 Delivering to the address in Admin → Company Details. Add addresses
                 there to choose between them on an order.
               </div>
@@ -200,7 +200,7 @@ export default function PurchaseOrderDetail({
               <div style={{ fontSize: 13, fontWeight: 600 }}>
                 {showPricing ? 'Showing prices and discounts' : 'Quantities only'}
               </div>
-              <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.4 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2, lineHeight: 1.4 }}>
                 {showPricing
                   ? 'List price, discount and line totals appear here and on the PDF.'
                   : 'No money on the order or the PDF — part numbers and quantities only.'}
@@ -254,7 +254,7 @@ export default function PurchaseOrderDetail({
                     display: 'grid', gridTemplateColumns: grid,
                     padding: '10px 16px', background: 'var(--warm-100)',
                     borderBottom: '1px solid var(--warm-200)',
-                    fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+                    fontSize: 12, fontWeight: 700, textTransform: 'uppercase',
                     letterSpacing: '0.06em', color: 'var(--warm-300)', gap: 8,
                   }}>
                     <div>Part No.</div>
@@ -314,13 +314,13 @@ export default function PurchaseOrderDetail({
                           {/* What is really being ordered, when the wording no
                               longer says so. */}
                           {l.description?.trim() && l.description.trim() !== descPlaceholder && (
-                            <div style={{ fontSize: 10.5, color: 'var(--warm-300)', marginTop: 2 }}>
+                            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                               {descPlaceholder}
                             </div>
                           )}
                           {isFabric && widthChoices.length > 0 && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                              <span style={{ fontSize: 10.5, color: 'var(--warm-300)' }}>Roll width</span>
+                              <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>Roll width</span>
                               <select className="field-input" disabled={!isDraft}
                                 value={rollWidth || ''}
                                 onChange={e => setWidth(e.target.value ? Number(e.target.value) : null)}
@@ -330,11 +330,11 @@ export default function PurchaseOrderDetail({
                                   <option key={w} value={w}>{w.toLocaleString()}mm</option>
                                 ))}
                               </select>
-                              {rollWidth && <span style={{ fontSize: 10.5, color: 'var(--warm-300)' }}>qty in metres</span>}
+                              {rollWidth && <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>qty in metres</span>}
                             </div>
                           )}
                           {!isDraft && (
-                            <div style={{ fontSize: 10.5, marginTop: 2, color: out > 0 ? 'var(--warning)' : 'var(--success)', fontWeight: 600 }}>
+                            <div style={{ fontSize: 12, marginTop: 2, color: out > 0 ? 'var(--warning)' : 'var(--success)', fontWeight: 600 }}>
                               {out > 0
                                 ? `${received} of ${l.qty_ordered} received · ${out} outstanding`
                                 : `all ${l.qty_ordered} received`}
@@ -354,7 +354,7 @@ export default function PurchaseOrderDetail({
                             onCommit={v => onUpdateLine(l.id, { colour: v })}
                             style={{ padding: '5px 7px', fontSize: 12.5, width: '100%' }} />
                           {l.colour?.trim() && l.colour.trim() !== colourPlaceholder && (
-                            <div style={{ fontSize: 10.5, color: 'var(--warm-300)', marginTop: 2 }}>
+                            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                               {colourPlaceholder}
                             </div>
                           )}
@@ -389,7 +389,7 @@ export default function PurchaseOrderDetail({
                               className="field-input"
                               style={{ textAlign: 'right', padding: '5px 6px', fontSize: 13, width: '100%' }} />
                             {b?.drifted && (
-                              <div style={{ fontSize: 10, color: 'var(--warning)', marginTop: 2, textAlign: 'right' }}>
+                              <div style={{ fontSize: 12, color: 'var(--warning)', marginTop: 2, textAlign: 'right' }}>
                                 now ${fmtMoney(b.currentNet)}
                               </div>
                             )}
@@ -400,7 +400,7 @@ export default function PurchaseOrderDetail({
                         )}
 
                         {isDraft ? (
-                          <button onClick={() => onRemoveLine(l.id)}
+                          <button onClick={() => onRemoveLine(l.id)} aria-label="Remove line" title="Remove line"
                             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4, justifySelf: 'end' }}>
                             <TrashIcon size={14} />
                           </button>
@@ -434,7 +434,7 @@ export default function PurchaseOrderDetail({
           {/* Status actions */}
           {isDraft && (
             <button className="btn btn-block"
-              style={{ background: 'var(--accent)', color: '#fff', border: 'none', marginTop: 12 }}
+              style={{ background: 'var(--accent)', color: 'var(--accent-dark)', border: 'none', marginTop: 12 }}
               disabled={lines.length === 0}
               onClick={() => onStatusChange('sent')}>
               Mark as Sent to Supplier
@@ -476,7 +476,7 @@ export default function PurchaseOrderDetail({
             onClick={onDuplicate} disabled={exporting}>
             ⧉ Duplicate Order
           </button>
-          <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.5 }}>
             Starts a new draft for {supplier?.name || 'this supplier'} with the same items and
             quantities, priced at today&apos;s rates.
           </div>

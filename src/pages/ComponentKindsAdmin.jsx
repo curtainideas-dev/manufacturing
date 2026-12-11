@@ -31,7 +31,7 @@ function Tick({ on, title, body, onChange }) {
         onChange={e => onChange(e.target.checked)} style={{ marginTop: 2 }} />
       <span>
         <span style={{ fontSize: 12.5, fontWeight: 600 }}>{title}</span>
-        <span style={{ display: 'block', fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>
+        <span style={{ display: 'block', fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
           {body}
         </span>
       </span>
@@ -109,7 +109,7 @@ export default function ComponentKindsAdmin({
               </button>
             </div>
             {duplicate && (
-              <div style={{ fontSize: 11.5, color: 'var(--warning)', marginTop: 6, fontWeight: 600 }}>
+              <div style={{ fontSize: 12, color: 'var(--warning)', marginTop: 6, fontWeight: 600 }}>
                 “{newName.trim()}” already exists.
               </div>
             )}
@@ -182,7 +182,7 @@ export default function ComponentKindsAdmin({
                       body={`Puts the ${kind.name} and its colour on the box, where it is checked against the order before anything is unwrapped. Keep this to one or two kinds — a 62 × 40mm label only holds so much.`} />
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 11.5, color: 'var(--warm-300)' }}>
+                      <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                         Usually bought as
                       </span>
                       <select className="field-input"
@@ -194,7 +194,7 @@ export default function ComponentKindsAdmin({
                         ))}
                       </select>
                       <span style={{
-                        fontSize: 11, fontWeight: 600, marginLeft: 'auto',
+                        fontSize: 12, fontWeight: 600, marginLeft: 'auto',
                         color: used > 0 ? 'var(--accent)' : 'var(--warm-300)',
                       }}>
                         {used > 0 ? `${used} component${used !== 1 ? 's' : ''}` : 'unused'}
@@ -206,7 +206,7 @@ export default function ComponentKindsAdmin({
             </div>
           )}
 
-          <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 12, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 12, lineHeight: 1.5 }}>
             Renaming a kind carries every component using it across, so nothing is orphaned.
             A kind still in use can’t be deleted — clear it off those components first.
             A kind that is asked about is asked on every product that uses one — there is no

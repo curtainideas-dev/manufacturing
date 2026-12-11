@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage.jsx'
 import SubmitPO from './pages/SubmitPO.jsx'
 import RomanBlinds from './pages/RomanBlinds.jsx'
 import { READ_ONLY } from './lib/supabase'
+import { ConfirmProvider } from './components/ConfirmDialog.jsx'
 import './index.css'
 
 /**
@@ -43,6 +44,6 @@ createRoot(document.getElementById('root')).render(
         Read-only preview: you can click anything, but nothing is saved.
       </div>
     )}
-    {render()}
+    <ConfirmProvider>{render()}</ConfirmProvider>
   </StrictMode>,
 )

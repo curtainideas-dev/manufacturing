@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { sortedCategories } from '../lib/fabricEngine'
 import { importPriceList, suggestFabricCategories } from '../lib/importPriceList'
 import { fmt } from '../lib/bomEngine'
+import { clickable } from '../lib/clickable'
 
 /**
  * Fabric Categories — the SELL side.
@@ -133,7 +134,7 @@ export default function FabricCategoriesAdmin({
                   <summary style={{ fontSize: 12, color: 'var(--warm-300)', cursor: 'pointer' }}>
                     {result.skipped.length} tab{result.skipped.length !== 1 ? 's' : ''} not loaded
                   </summary>
-                  <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.6 }}>
+                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 6, lineHeight: 1.6 }}>
                     {result.skipped.map((s, i) => (
                       <div key={i}>{s.sheet} — {s.reason}</div>
                     ))}
@@ -159,7 +160,7 @@ export default function FabricCategoriesAdmin({
                   <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
                     Fabric tags this list suggests
                   </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginBottom: 10, lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 10, lineHeight: 1.5 }}>
                     Matched on name against the supplier&apos;s own range list. Check them —
                     a fabric in the wrong tier is a wrong sell price on every blind made from it.
                   </div>
@@ -173,7 +174,7 @@ export default function FabricCategoriesAdmin({
                         {sug.component.name}
                       </span>
                       {sug.current && (
-                        <span style={{ fontSize: 11, color: 'var(--warm-300)' }}>now {sug.current} →</span>
+                        <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>now {sug.current} →</span>
                       )}
                       {sug.ambiguous ? (
                         <span style={{ color: 'var(--warning)', fontWeight: 600 }}>
@@ -196,7 +197,7 @@ export default function FabricCategoriesAdmin({
           )}
 
           {/* ---- The categories themselves ---- */}
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--warm-300)', marginBottom: 8 }}>
             Categories · {priced} of {rows.length} priced
           </div>
 
@@ -207,7 +208,7 @@ export default function FabricCategoriesAdmin({
               const tagged  = components.filter(c => c.order_type === 'fabric' && c.fabric_category === cat.code).length
               return (
                 <div key={cat.code} style={{ borderBottom: '1px solid var(--warm-100)' }}>
-                  <div onClick={() => setExpanded(open ? null : cat.code)} style={{
+                  <div {...(hasGrid ? clickable(() => setExpanded(open ? null : cat.code), { 'aria-expanded': open }) : {})} style={{
                     display: 'flex', alignItems: 'center', gap: 12,
                     padding: '12px 16px', cursor: hasGrid ? 'pointer' : 'default',
                   }}>
@@ -221,7 +222,7 @@ export default function FabricCategoriesAdmin({
 
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13.5, fontWeight: 600 }}>{cat.name || `Category ${cat.code}`}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 1 }}>
+                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>
                         {hasGrid
                           ? `${cat.widths.length} widths × ${cat.drops.length} drops`
                             + (cat.price_list_year ? ` · ${cat.price_list_year} list` : '')
@@ -231,20 +232,20 @@ export default function FabricCategoriesAdmin({
                     </div>
 
                     {hasGrid && (
-                      <span style={{ fontSize: 11, color: 'var(--warm-300)' }}>{open ? 'Hide' : 'View'}</span>
+                      <span style={{ fontSize: 12, color: 'var(--warm-300)' }}>{open ? 'Hide' : 'View'}</span>
                     )}
                   </div>
 
                   {open && hasGrid && (
                     <div style={{ padding: '0 16px 14px', overflowX: 'auto' }}>
-                      <table style={{ borderCollapse: 'collapse', fontSize: 11.5, fontVariantNumeric: 'tabular-nums' }}>
+                      <table style={{ borderCollapse: 'collapse', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
                         <thead>
                           <tr>
-                            <th style={{ padding: '6px 8px', textAlign: 'left', background: 'var(--accent-dark)', color: 'rgba(255,255,255,0.7)', fontSize: 10, whiteSpace: 'nowrap' }}>
+                            <th style={{ padding: '6px 8px', textAlign: 'left', background: 'var(--accent-dark)', color: 'rgba(255,255,255,0.7)', fontSize: 12, whiteSpace: 'nowrap' }}>
                               Drop \ Width
                             </th>
                             {cat.widths.map(w => (
-                              <th key={w} style={{ padding: '6px 8px', textAlign: 'right', background: 'var(--accent-dark)', color: '#fff', fontSize: 10.5, whiteSpace: 'nowrap' }}>{w}</th>
+                              <th key={w} style={{ padding: '6px 8px', textAlign: 'right', background: 'var(--accent-dark)', color: '#fff', fontSize: 12, whiteSpace: 'nowrap' }}>{w}</th>
                             ))}
                           </tr>
                         </thead>
@@ -267,7 +268,7 @@ export default function FabricCategoriesAdmin({
                         </tbody>
                       </table>
                       {cat.price_list_label && (
-                        <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 8 }}>
+                        <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 8 }}>
                           From {cat.price_list_label}
                           {cat.priced_at ? ` · loaded ${new Date(cat.priced_at).toLocaleDateString('en-AU')}` : ''}
                         </div>

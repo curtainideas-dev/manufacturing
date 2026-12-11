@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon, TrashIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 const DEFAULT = {
   name: '',
@@ -21,12 +22,12 @@ export default function SupplierModal({ open, supplier, onClose, onSave, onDelet
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }))
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">{supplier ? 'Edit Supplier' : 'Add Supplier'}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -74,7 +75,7 @@ export default function SupplierModal({ open, supplier, onClose, onSave, onDelet
             <label className="field-label">Supplier Discount (%)</label>
             <input className="field-input" type="number" step="0.1" min="0" max="100"
               value={form.discount} onChange={e => set('discount', e.target.value)} />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
               Applied as default discount to all components from this supplier. Each component can override this.
             </div>
           </div>
@@ -104,6 +105,6 @@ export default function SupplierModal({ open, supplier, onClose, onSave, onDelet
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

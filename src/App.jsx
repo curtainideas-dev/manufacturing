@@ -50,6 +50,8 @@ import { productCopy, recipeCopy } from './lib/duplicateProduct'
 import { buildPath, parsePath, parseReorderPath, DEFAULT_TAB } from './lib/route'
 import { stageOf, isEditableStage, isFrozenStage } from './lib/jobStages'
 import './index.css'
+import { errText } from './lib/errText'
+import { useConfirm } from './components/ConfirmDialog'
 
 export default function App() {
   const [navTab, setNavTab] = useState(DEFAULT_TAB)
@@ -150,7 +152,17 @@ export default function App() {
   const [poExporting, setPoExporting]             = useState(false)
   const [pricingExporting, setPricingExporting]   = useState(false)
 
-  const { toasts, showToast } = useToast()
+  const { toasts, showToast, dismissToast } = useToast()
+  const confirm = useConfirm()
+
+  // Saves go straight to the database, so being offline is worth saying out
+  // loud before someone types a whole window in.
+  const [online, setOnline] = useState(() => navigator.onLine)
+  useEffect(() => {
+    const up = () => setOnline(true), down = () => setOnline(false)
+    window.addEventListener('online', up); window.addEventListener('offline', down)
+    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down) }
+  }, [])
 
   /**
    * The kinds a component may be given, as { name, default_order_type }.
@@ -407,7 +419,7 @@ export default function App() {
       ? await supabase.from('suppliers').update(payload).eq('id', editingSupplier.id)
       : await supabase.from('suppliers').insert(payload)
     if (result.error) {
-      showToast(result.error.message || 'Save failed', 'error')
+      showToast(errText(result.error, 'Couldn\u2019t save. Try again.'), 'error')
     } else {
       showToast(editingSupplier ? 'Supplier updated ✓' : 'Supplier added ✓', 'success')
       setSupplierModalOpen(false)
@@ -423,9 +435,13 @@ export default function App() {
 
   const handleSupplierDelete = async (id) => {
     const s = suppliers.find(x => x.id === id)
-    if (!window.confirm(`Delete "${s?.name}"? Components linked to this supplier will be unlinked.`)) return
+    if (!await confirm({
+      title: `Delete ${s?.name || 'this supplier'}?`,
+      message: 'Components linked to this supplier will be unlinked.',
+      confirmLabel: 'Delete supplier',
+    })) return
     const { error } = await supabase.from('suppliers').delete().eq('id', id)
-    if (error) showToast('Delete failed', 'error')
+    if (error) showToast('Couldn\u2019t delete. Try again.', 'error')
     else {
       showToast('Supplier deleted')
       setSupplierModalOpen(false)
@@ -466,7 +482,7 @@ export default function App() {
       ? await supabase.from('components').update(payload).eq('id', editingComp.id)
       : await supabase.from('components').insert(payload)
     if (result.error) {
-      showToast(result.error.message || 'Save failed', 'error')
+      showToast(errText(result.error, 'Couldn\u2019t save. Try again.'), 'error')
     } else {
       showToast(editingComp?.id ? 'Component updated ✓' : 'Component added ✓', 'success')
       setCompModalOpen(false)
@@ -479,10 +495,10 @@ export default function App() {
   const handleCompDelete = async (id) => {
     const comp  = components.find(c => c.id === id)
     const usedIn = componentUsage[id] || []
-    const warning = usedIn.length > 0
-      ? `Delete "${comp?.name}"?\n\nIt will be removed from ${usedIn.length} product recipe${usedIn.length !== 1 ? 's' : ''}:\n· ${usedIn.join('\n· ')}\n\nThis cannot be undone.`
-      : `Delete "${comp?.name}"?\n\nIt isn't used by any product.\n\nThis cannot be undone.`
-    if (!window.confirm(warning)) return
+    const message = usedIn.length > 0
+      ? `It will be removed from ${usedIn.length} product recipe${usedIn.length !== 1 ? 's' : ''}:\n· ${usedIn.join('\n· ')}\n\nThis can\u2019t be undone.`
+      : `It isn't used by any product. This can\u2019t be undone.`
+    if (!await confirm({ title: `Delete ${comp?.name || 'this component'}?`, message, confirmLabel: 'Delete component' })) return
     const { error } = await supabase.from('components').delete().eq('id', id)
     if (error) showToast('Delete failed — component may be used in a product', 'error')
     else { showToast('Deleted', 'success'); setCompModalOpen(false); setEditingComp(null); await loadAll() }
@@ -516,7 +532,11 @@ export default function App() {
   }
 
   const handleProductDelete = async () => {
-    if (!window.confirm(`Delete "${currentProduct.name}"?\n\nThis will also delete its recipe.`)) return
+    if (!await confirm({
+      title: `Delete ${currentProduct.name}?`,
+      message: 'Its recipe is deleted with it. This can\u2019t be undone.',
+      confirmLabel: 'Delete product',
+    })) return
     const deletedId = currentProduct.id
     await supabase.from('products').delete().eq('id', deletedId)
     // Update local state immediately — don't call loadAll() which can race with the delete
@@ -541,19 +561,19 @@ export default function App() {
       supabase.from('product_components').select('*').eq('product_id', currentProduct.id).order('sort_order'),
     ])
     const readError = srcRes.error || linesRes.error
-    if (readError) { showToast(readError.message || 'Duplicate failed', 'error'); setProdSaving(false); return }
+    if (readError) { showToast(errText(readError, 'Duplicate failed'), 'error'); setProdSaving(false); return }
 
     const { data: newProd, error: pe } = await supabase
       .from('products')
       .insert(productCopy(srcRes.data, newName))
       .select().single()
-    if (pe) { showToast(pe.message || 'Duplicate failed', 'error'); setProdSaving(false); return }
+    if (pe) { showToast(errText(pe, 'Duplicate failed'), 'error'); setProdSaving(false); return }
 
     const sourceRecipe = linesRes.data || []
     if (sourceRecipe.length > 0) {
       const { error: ce } = await supabase.from('product_components').insert(recipeCopy(sourceRecipe, newProd.id))
       if (ce) {
-        showToast(ce.message || 'Copied the product, but not its recipe', 'error')
+        showToast(errText(ce, 'Copied the product, but not its recipe'), 'error')
         await loadAll(); setProdSaving(false); return
       }
     }
@@ -573,7 +593,7 @@ export default function App() {
       ? await supabase.from('width_schedules').update(payload).eq('id', id).select().single()
       : await supabase.from('width_schedules').insert(payload).select().single()
     if (result.error) {
-      showToast(result.error.message || 'Failed to save schedule', 'error')
+      showToast(errText(result.error, 'Failed to save schedule'), 'error')
       return null
     }
     showToast(id ? 'Schedule updated ✓' : 'Schedule created ✓', 'success')
@@ -585,12 +605,12 @@ export default function App() {
     const s = widthSchedules.find(x => x.id === id)
     const inUse = Object.values(productComponentsMap)
       .flat().filter(pc => pc.width_schedule_id === id).length
-    const msg = inUse > 0
-      ? `Delete "${s?.name}"?\n\nIt's used by ${inUse} product recipe line${inUse !== 1 ? 's' : ''}, which will fall back to zero quantities until you pick another schedule.`
-      : `Delete "${s?.name}"?`
-    if (!window.confirm(msg)) return
+    const message = inUse > 0
+      ? `It's used by ${inUse} product recipe line${inUse !== 1 ? 's' : ''}, which will fall back to zero quantities until you pick another schedule.`
+      : ''
+    if (!await confirm({ title: `Delete ${s?.name || 'this schedule'}?`, message, confirmLabel: 'Delete schedule' })) return
     const { error } = await supabase.from('width_schedules').delete().eq('id', id)
-    if (error) showToast('Delete failed', 'error')
+    if (error) showToast('Couldn\u2019t delete. Try again.', 'error')
     else { showToast('Schedule deleted'); await loadAll() }
   }
 
@@ -621,7 +641,7 @@ export default function App() {
         price_list_year:  g.year || null,
         priced_at:        now,
       })), { onConflict: 'code' })
-    if (error) showToast(error.message || 'Failed to load price list', 'error')
+    if (error) showToast(errText(error, 'Failed to load price list'), 'error')
     else {
       showToast(`${grids.length} price grid${grids.length !== 1 ? 's' : ''} loaded ✓`, 'success')
       await loadAll()
@@ -665,7 +685,7 @@ export default function App() {
       drop_limit_mode:   formData.drop_limit_mode || 'above',
       sort_order:        sortOrder,
     })
-    if (error) showToast(error.message || 'Failed to add', 'error')
+    if (error) showToast(errText(error, 'Failed to add'), 'error')
     else { showToast('Component added to recipe ✓', 'success'); await loadAll() }
     setProdSaving(false)
   }
@@ -695,11 +715,20 @@ export default function App() {
     setProdSaving(false)
   }
 
+  // No "are you sure?": the line comes straight back with Undo. Read fresh,
+  // every column, so what goes back is the row itself, not the joined copy
+  // held in state.
   const handleRemoveProductComponent = async (id) => {
-    if (!window.confirm('Remove this component from the recipe?')) return
-    await supabase.from('product_components').delete().eq('id', id)
-    showToast('Removed from recipe')
+    const { data: row } = await supabase.from('product_components').select('*').eq('id', id).maybeSingle()
+    const { error } = await supabase.from('product_components').delete().eq('id', id)
+    if (error) { showToast(errText(error, 'Couldn\u2019t remove it from the recipe. Try again.'), 'error'); return }
     await loadAll()
+    showToast('Removed from recipe', '', row ? { action: { label: 'Undo', onClick: async () => {
+      const { error: ue } = await supabase.from('product_components').insert(row)
+      if (ue) { showToast(errText(ue, 'Couldn\u2019t put it back. Add it to the recipe again.'), 'error'); return }
+      showToast('Put back in the recipe', 'success')
+      await loadAll()
+    } } } : {})
   }
 
   // ==== JOBS ====
@@ -726,13 +755,13 @@ export default function App() {
         if (je) {
           showToast(je.code === '23505'
             ? 'That job is already back — nothing to restore'
-            : `Restore failed: ${je.message}`, 'error')
+            : errText(je, 'Restore failed. Try again.'), 'error')
           return
         }
         if (windows.length) {
           const { error: we } = await supabase.from('mfg_windows').insert(windows)
           if (we) {
-            showToast(`Job restored, but its ${windows.length} window(s) failed: ${we.message}`, 'error')
+            showToast(`Job restored, but its ${windows.length} window(s) didn\u2019t come back. Try restoring again.`, 'error')
             return
           }
         }
@@ -748,7 +777,7 @@ export default function App() {
           return
         }
         const { error } = await supabase.from('mfg_windows').insert(win)
-        if (error) { showToast(`Restore failed: ${error.message}`, 'error'); return }
+        if (error) { showToast(errText(error, 'Restore failed. Try again.'), 'error'); return }
       } else {
         showToast(`Don't know how to restore a ${rec.table_name} row`, 'error')
         return
@@ -800,7 +829,7 @@ export default function App() {
       showToast(`${kind.name} is on ${usedBy} component${usedBy !== 1 ? 's' : ''} — clear it there first`, 'error')
       return
     }
-    if (!window.confirm(`Delete the kind "${kind.name}"?`)) return
+    if (!await confirm({ title: `Delete the kind ${kind.name}?`, confirmLabel: 'Delete kind' })) return
     const { error } = await supabase.from('component_kinds').delete().eq('id', kind.id)
     if (error) { showToast('Failed to delete kind', 'error'); return }
     showToast('Kind deleted')
@@ -881,7 +910,7 @@ export default function App() {
         po_pdf_name:   uploaded?.name || null,
       })
       .select().single()
-    if (error) { showToast(error.message || 'Failed to create job', 'error'); return false }
+    if (error) { showToast(errText(error, 'Failed to create job'), 'error'); return false }
     const job = { ...data, windows: [] }
     setJobs(prev => [job, ...prev])
     setCurrentJob(job)
@@ -901,7 +930,7 @@ export default function App() {
       .from('customer-orders')
       .upload(path, file, { contentType: 'application/pdf', upsert: false })
     if (error) {
-      showToast(`Upload failed: ${error.message}`, 'error')
+      showToast(errText(error, 'The PDF didn\u2019t upload. Try again.'), 'error')
       return null
     }
     const { data } = supabase.storage.from('customer-orders').getPublicUrl(path)
@@ -929,7 +958,7 @@ export default function App() {
     setJobs(prev => prev.map(j => j.id === updated.id ? updated : j))
     const { error } = await supabase.from('mfg_jobs').update(updates).eq('id', currentJob.id)
     if (!error) return true
-    showToast(error.message || 'That change could not be saved', 'error')
+    showToast(errText(error, 'That change could not be saved'), 'error')
     setCurrentJob(cj => cj?.id === before.id ? before : cj)
     setJobs(prev => prev.map(j => j.id === before.id ? before : j))
     return false
@@ -944,7 +973,7 @@ export default function App() {
     setCurrentJob(cj => cj?.id === jobId ? { ...cj, sell_price: sellPrice } : cj)
     const { error } = await supabase.from('mfg_jobs').update({ sell_price: sellPrice }).eq('id', jobId)
     if (!error) { showToast(`Sell price saved for ${before.customer_name || 'the job'}`); return true }
-    showToast(error.message || 'That sell price could not be saved', 'error')
+    showToast(errText(error, 'That sell price could not be saved'), 'error')
     setJobs(prev => prev.map(j => j.id === jobId ? { ...j, sell_price: before.sell_price } : j))
     setCurrentJob(cj => cj?.id === jobId ? { ...cj, sell_price: before.sell_price } : cj)
     return false
@@ -984,14 +1013,14 @@ export default function App() {
       const { error } = await supabase.from('stock')
         .update({ qty_on_hand: (Number(row.qty_on_hand) || 0) + line.qty })
         .eq('id', row.id)
-      if (error) failures.push(`${line.component?.name || 'a part'}: ${error.message}`)
+      if (error) failures.push(`${line.component?.name || 'a part'}: ${errText(error, 'not saved')}`)
     }
 
     if (plan.pieces.length) {
       const { error } = await supabase.from('stock_bars')
         .update({ status: 'available', job_id: null })
         .in('id', plan.pieces.map(b => b.id))
-      if (error) failures.push(`bars and rolls: ${error.message}`)
+      if (error) failures.push(`bars and rolls: ${errText(error, 'not saved')}`)
     }
 
     // Offcuts the job created come back out, or it would leave stock behind
@@ -999,7 +1028,7 @@ export default function App() {
     if (plan.offcuts.length) {
       const { error } = await supabase.from('stock_bars')
         .delete().in('id', plan.offcuts.map(b => b.id))
-      if (error) failures.push(`offcuts: ${error.message}`)
+      if (error) failures.push(`offcuts: ${errText(error, 'not saved')}`)
     }
 
     return failures
@@ -1091,7 +1120,7 @@ export default function App() {
       await supabase.from('stock_bars').update({ job_id: null }).eq('job_id', jobId)
 
       const { error } = await supabase.from('mfg_jobs').delete().eq('id', jobId)
-      if (error) { showToast('Delete failed', 'error'); return }
+      if (error) { showToast('Couldn\u2019t delete. Try again.', 'error'); return }
 
       setJobs(prev => prev.filter(j => j.id !== jobId))
       setCurrentJob(null)
@@ -1165,7 +1194,7 @@ export default function App() {
       }
       if (firstError) {
         // Don't fake a locked state in the UI when nothing was persisted
-        showToast(`Couldn't lock pricing: ${firstError.message}`, 'error')
+        showToast(errText(firstError, 'Couldn\u2019t lock the prices. Try again.'), 'error')
         return
       }
       setJobs(prev => prev.map(j => {
@@ -1276,7 +1305,7 @@ export default function App() {
     setJobs(prev => prev.map(j => j.id === updated.id ? updated : j))
     const { error } = await supabase.from('mfg_windows').update(updates).eq('id', windows[idx].id)
     // Same rule as a job edit: a change that didn't save has to say so.
-    if (error) showToast(error.message || 'That change could not be saved', 'error')
+    if (error) showToast(errText(error, 'That change could not be saved'), 'error')
   }
 
   // Copies everything but identity — product, dimensions, options, fabric —
@@ -1335,16 +1364,36 @@ export default function App() {
     if (results.some(r => r.error)) showToast('Failed to save the new order', 'error')
   }
 
+  // Undo rather than "are you sure?". The row is read fresh (every column,
+  // none of the derived BOM state carries) and put back under its own id, so
+  // the job's frozen quantities, keyed by window id, still line up.
   const handleWindowDelete = async (idx) => {
-    if (!window.confirm('Remove this window?')) return
     const win = currentJob.windows[idx]
-    await supabase.from('mfg_windows').delete().eq('id', win.id)
+    const { data: row } = await supabase.from('mfg_windows').select('*').eq('id', win.id).maybeSingle()
+    const { error } = await supabase.from('mfg_windows').delete().eq('id', win.id)
+    if (error) { showToast(errText(error, 'Couldn\u2019t remove the window. Try again.'), 'error'); return }
     const windows = currentJob.windows.filter((_, i) => i !== idx)
     const updated = { ...currentJob, windows }
     setCurrentJob(updated)
     setCurrentWindow(null)
     setJobs(prev => prev.map(j => j.id === updated.id ? updated : j))
-    showToast('Window removed')
+    showToast(`${win.label || 'Window'} removed`, '', row ? { action: { label: 'Undo', onClick: async () => {
+      const { error: ue } = await supabase.from('mfg_windows').insert(row)
+      if (ue) { showToast(errText(ue, 'Couldn\u2019t put the window back. It\u2019s in Deleted items.'), 'error'); return }
+      // The delete left a copy in the bin; it's back, so say so there too.
+      await supabase.from('deleted_records').update({ restored_at: new Date().toISOString() })
+        .eq('table_name', 'mfg_windows').eq('record_id', row.id).is('restored_at', null)
+      const back = { ...win, ...row }
+      const put = (job) => {
+        if (!job || job.id !== row.job_id) return job
+        const list = [...(job.windows || []).filter(w => w.id !== row.id), back]
+          .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+        return { ...job, windows: list }
+      }
+      setCurrentJob(put)
+      setJobs(prev => prev.map(put))
+      showToast('Window put back', 'success')
+    } } } : {})
   }
 
   // ==== STOCK ====
@@ -1437,7 +1486,7 @@ export default function App() {
             notes: `Fabric for job ${job?.job_number ? `#${job.job_number}` : ''}${job?.customer_name ? ` ${job.customer_name}` : ''}`.trim(),
           })
           .select('*, supplier:suppliers(*)').single()
-        if (error || !data) { failed = error?.message || 'Could not start an order'; break }
+        if (error || !data) { failed = errText(error, 'Could not start an order'); break }
         po = data
         created = true
       }
@@ -1455,7 +1504,7 @@ export default function App() {
       if (error) {
         // Don't leave behind an empty draft that was only made for these lines.
         if (created) await supabase.from('purchase_orders').delete().eq('id', po.id)
-        failed = error.message || 'Could not add the fabric to the order'
+        failed = errText(error, 'Could not add the fabric to the order')
         break
       }
       added += fresh.length
@@ -1501,7 +1550,7 @@ export default function App() {
         .from('purchase_orders')
         .insert({ supplier_id: supplierId, status: 'draft', notes: null })
         .select('*, supplier:suppliers(*)').single()
-      if (error || !data) { showToast(error?.message || 'Could not start an order', 'error'); return false }
+      if (error || !data) { showToast(errText(error, 'Could not start an order'), 'error'); return false }
       po = data
       created = true
     }
@@ -1521,7 +1570,7 @@ export default function App() {
           })
       if (error) { failed = error; break }
     }
-    if (failed) showToast(failed.message || 'Could not add to the order', 'error')
+    if (failed) showToast(errText(failed, 'Could not add to the order'), 'error')
     else showToast(`${items.length} line${items.length !== 1 ? 's' : ''} → ${poDisplayNumber(po)}${created ? ' (new draft)' : ''} ✓`, 'success')
     await loadAll()
     return !failed
@@ -1681,9 +1730,11 @@ export default function App() {
   }
 
   const handleDeleteBar = async (barId) => {
-    if (!window.confirm('Remove this bar from stock?')) return
+    // Undo rather than "are you sure?" — see handleWindowDelete.
     const bar = stockBars.find(b => b.id === barId)
-    await supabase.from('stock_bars').delete().eq('id', barId)
+    const { data: row } = await supabase.from('stock_bars').select('*').eq('id', barId).maybeSingle()
+    const { error } = await supabase.from('stock_bars').delete().eq('id', barId)
+    if (error) { showToast(errText(error, 'Couldn\u2019t remove the bar. Try again.'), 'error'); return }
     if (bar) {
       await logStockChange({
         component_id: bar.component_id, colour_variant: bar.colour_variant || null,
@@ -1691,9 +1742,19 @@ export default function App() {
         notes: `Removed: ${bar.label || ''} ${bar.length_mm}mm`.replace(/\s+/g, ' '),
       })
     }
-    showToast('Bar removed')
     setBarModalOpen(false)
     await loadAll()
+    showToast('Bar removed', '', row ? { action: { label: 'Undo', onClick: async () => {
+      const { error: ue } = await supabase.from('stock_bars').insert(row)
+      if (ue) { showToast(errText(ue, 'Couldn\u2019t put the bar back. Add it again from Stock.'), 'error'); return }
+      await logStockChange({
+        component_id: row.component_id, colour_variant: row.colour_variant || null,
+        qty: (Number(row.length_mm) || 0) / 1000, qty_on_hand_delta: 0,
+        notes: `Removal undone: ${row.label || ''} ${row.length_mm}mm`.replace(/\s+/g, ' '),
+      })
+      showToast('Bar put back', 'success')
+      await loadAll()
+    } } } : {})
   }
 
   const loadJobMovements = useCallback(async (jobId) => {
@@ -1908,7 +1969,7 @@ export default function App() {
     // No purchase orders are raised here any more: anything this pushed below
     // its minimum shows on To order, where it's added to the supplier's draft.
     const failed = results.find(r => r?.error)
-    if (failed) showToast(failed.error.message || 'Stock could not be fully deducted', 'error')
+    if (failed) showToast(errText(failed.error, 'Stock could not be fully deducted'), 'error')
     else showToast('Stock deducted ✓', 'success')
     await Promise.all([loadAll(), loadJobMovements(currentJob.id)])
     setDeductSaving(false)
@@ -1932,7 +1993,7 @@ export default function App() {
       .insert({ supplier_id, status: 'draft', notes })
       .select('*, supplier:suppliers(*)').single()
     if (error) {
-      showToast(error.message || 'Failed to create order', 'error')
+      showToast(errText(error, 'Failed to create order'), 'error')
     } else {
       setPurchaseOrders(prev => [data, ...prev])
       setCurrentPO(data)
@@ -2008,7 +2069,7 @@ export default function App() {
     }).select('*, supplier:suppliers(*)').single()
 
     if (error || !po) {
-      showToast(error?.message || 'Could not duplicate the order', 'error')
+      showToast(errText(error, 'Could not duplicate the order'), 'error')
       setPoCreating(false)
       return
     }
@@ -2038,7 +2099,7 @@ export default function App() {
         // The order exists but is empty, which is worse than not having it —
         // take it back out rather than leaving a husk behind.
         await supabase.from('purchase_orders').delete().eq('id', po.id)
-        showToast(lineErr.message || 'Could not copy the items', 'error')
+        showToast(errText(lineErr, 'Could not copy the items'), 'error')
         setPoCreating(false)
         return
       }
@@ -2054,11 +2115,15 @@ export default function App() {
   }
 
   const handlePODelete = async () => {
-    if (!window.confirm('Delete this purchase order?')) return
+    if (!await confirm({
+      title: `Delete ${poDisplayNumber(currentPO) || 'this purchase order'}?`,
+      message: 'Its lines are deleted with it. This can\u2019t be undone.',
+      confirmLabel: 'Delete order',
+    })) return
     const id = currentPO.id
     await supabase.from('purchase_order_lines').delete().eq('po_id', id)
     const { error } = await supabase.from('purchase_orders').delete().eq('id', id)
-    if (error) { showToast('Delete failed', 'error'); return }
+    if (error) { showToast('Couldn\u2019t delete. Try again.', 'error'); return }
     setPurchaseOrders(prev => prev.filter(p => p.id !== id))
     setPoLinesMap(prev => { const next = { ...prev }; delete next[id]; return next })
     setCurrentPO(null)
@@ -2080,7 +2145,7 @@ export default function App() {
       delivery_note: form.delivery_note || null,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'id' })
-    if (error) showToast(error.message || 'Failed to save', 'error')
+    if (error) showToast(errText(error, 'Failed to save'), 'error')
     else { showToast('Company details saved ✓', 'success'); await loadAll() }
     setProdSaving(false)
   }
@@ -2109,7 +2174,7 @@ export default function App() {
       if (editingAddress) clear = clear.neq('id', editingAddress.id)
       const { error: clearErr } = await clear
       if (clearErr) {
-        showToast(clearErr.message || 'Save failed', 'error')
+        showToast(errText(clearErr, 'Couldn\u2019t save. Try again.'), 'error')
         setAddressSaving(false)
         return
       }
@@ -2122,7 +2187,7 @@ export default function App() {
         })
 
     if (result.error) {
-      showToast(result.error.message || 'Save failed', 'error')
+      showToast(errText(result.error, 'Couldn\u2019t save. Try again.'), 'error')
     } else {
       showToast(editingAddress ? 'Address updated ✓' : 'Address added ✓', 'success')
       setAddressModalOpen(false)
@@ -2134,12 +2199,16 @@ export default function App() {
 
   const handleAddressDelete = async (id) => {
     const addr = (companyAddresses || []).find(a => a.id === id)
-    if (!window.confirm(`Delete "${addr?.label}"? Orders sent to it fall back to the default address.`)) return
+    if (!await confirm({
+      title: `Delete ${addr?.label || 'this address'}?`,
+      message: 'Orders sent to it fall back to the default address.',
+      confirmLabel: 'Delete address',
+    })) return
 
     setAddressSaving(true)
     const { error } = await supabase.from('company_addresses').delete().eq('id', id)
     if (error) {
-      showToast(error.message || 'Delete failed', 'error')
+      showToast(errText(error, 'Couldn\u2019t delete. Try again.'), 'error')
       setAddressSaving(false)
       return
     }
@@ -2163,7 +2232,7 @@ export default function App() {
   const handleTogglePricing = async (hide) => {
     const { error } = await supabase.from('purchase_orders')
       .update({ hide_pricing: hide }).eq('id', currentPO.id)
-    if (error) { showToast(error.message || 'Failed to save', 'error'); return }
+    if (error) { showToast(errText(error, 'Failed to save'), 'error'); return }
     setCurrentPO(p => ({ ...p, hide_pricing: hide }))
     setPurchaseOrders(prev => prev.map(p => p.id === currentPO.id ? { ...p, hide_pricing: hide } : p))
     showToast(hide ? 'Pricing hidden on this order' : 'Pricing shown on this order')
@@ -2187,7 +2256,7 @@ export default function App() {
     if (error) {
       setCurrentPO(before)
       setPurchaseOrders(prev => prev.map(p => p.id === before.id ? before : p))
-      showToast(error.message || 'Could not save', 'error')
+      showToast(errText(error, 'Could not save'), 'error')
       return
     }
     if (patch.fulfilment) {
@@ -2201,7 +2270,7 @@ export default function App() {
       const supplier = suppliers.find(sp => sp.id === currentPO.supplier_id) || currentPO.supplier
       await exportPurchaseOrderPDF(currentPO, supplier, poLinesMap[currentPO.id] || [], companyDetails, companyAddresses || [])
     } catch (e) {
-      showToast(e.message || 'Could not generate the PDF', 'error')
+      showToast(errText(e, 'Could not generate the PDF'), 'error')
     } finally {
       setPoExporting(false)
     }
@@ -2303,7 +2372,7 @@ export default function App() {
     const payload = lines.map(l => ({ ...l, po_id: currentPO.id }))
     const { error } = await supabase.from('purchase_order_lines').insert(payload)
     if (error) {
-      showToast(error.message || 'Failed to add items', 'error')
+      showToast(errText(error, 'Failed to add items'), 'error')
     } else {
       showToast(`${lines.length} item${lines.length !== 1 ? 's' : ''} added ✓`, 'success')
       setAddLinesOpen(false)
@@ -2348,7 +2417,7 @@ export default function App() {
       else if (dbsConflicts.length) showToast(dbsConflictMessage(dbsConflicts), 'error')
       else showToast('Pricing downloaded ✓', 'success')
     } catch (e) {
-      showToast(e.message || 'Export failed', 'error')
+      showToast(errText(e, 'Export failed'), 'error')
     } finally {
       setPricingExporting(false)
     }
@@ -2371,7 +2440,7 @@ export default function App() {
       else if (dbsConflicts.length) showToast(dbsConflictMessage(dbsConflicts), 'error')
       else showToast(`Pricing for ${productCount} track${productCount === 1 ? '' : 's'} downloaded ✓`, 'success')
     } catch (e) {
-      showToast(e.message || 'Export failed', 'error')
+      showToast(errText(e, 'Export failed'), 'error')
     } finally {
       setPricingExporting(false)
     }
@@ -2468,11 +2537,18 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [applyPath])
 
+  // The shell paints straight away, with grey rows where the list will be,
+  // so the first moment reads as "this is coming" rather than a blank page.
   if (loading) {
     return (
-      <div className="app">
-        <div className="header"><div className="header-title">Manufacturing</div></div>
-        <div style={{ padding: 60, textAlign: 'center', color: 'var(--warm-300)', fontSize: 14 }}>Loading...</div>
+      <div className="shell">
+        <Sidebar tab={navTab} section={adminSection} onGo={goTab} />
+        <div className="app" aria-busy="true">
+          <div className="header"><div className="header-title">Loading the workshop…</div></div>
+          <div style={{ padding: 16, display: 'grid', gap: 10 }} aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="skeleton" style={{ height: 58 }} />)}
+          </div>
+        </div>
       </div>
     )
   }
@@ -2768,7 +2844,14 @@ export default function App() {
   return (
     <div className="shell">
       <Sidebar tab={navTab} section={adminSection} onGo={goTab} badges={{ reorder: toOrder.length }} />
-      <div className="app">{renderScreen()}</div>
+      <div className="app">
+        {!online && (
+          <div className="offline-banner" role="status">
+            No internet connection. You can look around, but changes won’t save until it’s back.
+          </div>
+        )}
+        {renderScreen()}
+      </div>
 
       <ComponentModal
         open={compModalOpen}
@@ -2952,7 +3035,7 @@ export default function App() {
         />
       )}
 
-      <ToastContainer toasts={toasts} />
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
 }

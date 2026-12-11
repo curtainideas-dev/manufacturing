@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { XIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 /**
  * New job: the same four things the Submit a PO page asks for — the customer,
@@ -30,7 +31,7 @@ export default function NewJobModal({ open, onClose, onCreate, creating }) {
   }
 
   return (
-    <div className="modal-overlay open" onClick={close}>
+    <ModalOverlay onClose={close}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-title">New job</div>
@@ -89,6 +90,6 @@ export default function NewJobModal({ open, onClose, onCreate, creating }) {
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

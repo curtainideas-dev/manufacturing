@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 /**
  * Stocktake — set a bar component's count to what is actually on the rack.
@@ -55,7 +56,7 @@ export default function StocktakeModal({
   const deltaColour = delta < 0 ? 'var(--danger)' : delta > 0 ? 'var(--accent-dark)' : 'var(--warm-300)'
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-handle" />
         <div className="modal-header">
@@ -65,7 +66,7 @@ export default function StocktakeModal({
               Set the count to what is on the rack
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -94,12 +95,12 @@ export default function StocktakeModal({
             <div style={{ textAlign: 'right' }}>
               <div style={{ fontSize: 22, fontWeight: 700 }}>{currentQty} bars</div>
               {barLenMm > 0 && (
-                <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>{metres(currentQty)} m</div>
+                <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>{metres(currentQty)} m</div>
               )}
             </div>
           </div>
 
-          <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginBottom: 18, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 18, lineHeight: 1.5 }}>
             {offcuts.length > 0
               ? <>Plus {offcuts.length} offcut{offcuts.length !== 1 ? 's' : ''} ({(offcutMm / 1000).toFixed(2)} m),
                   counted separately — add or remove those in the Offcuts list.</>
@@ -117,7 +118,7 @@ export default function StocktakeModal({
               autoFocus
               style={{ fontSize: 36, fontWeight: 700, textAlign: 'right' }}
             />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
               Full bars only{barLenMm > 0 && valid ? ` — ${metres(parsed)} m` : ''}
             </div>
           </div>
@@ -142,7 +143,7 @@ export default function StocktakeModal({
                     {' '}· {currentQty} → {parsed}
                     {barLenMm > 0 ? ` · ${delta > 0 ? '+' : ''}${metres(delta)} m` : ''}
                   </span>
-                  <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 4 }}>
+                  <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
                     Recorded as a stock adjustment, so the change is traceable later.
                   </div>
                 </>
@@ -157,7 +158,7 @@ export default function StocktakeModal({
               onChange={e => setMinimum(e.target.value)}
               onFocus={e => e.target.select()}
               style={{ fontSize: 18, fontWeight: 700, textAlign: 'right', maxWidth: '50%' }} />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
               Alerts and reorders below this
               {barLenMm > 0 && Number(minimum) > 0 ? ` — ${metres(Number(minimum))} m` : ''}
             </div>
@@ -173,6 +174,6 @@ export default function StocktakeModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

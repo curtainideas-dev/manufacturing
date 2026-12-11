@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { XIcon } from './Icons'
 import { getStock } from '../lib/stockEngine'
+import ModalOverlay from './Modal'
 
 const TYPE_META = {
   bar:    { emoji: '📏', title: 'Tracks & Tubes' },
@@ -92,7 +93,7 @@ export default function SwapComponentModal({
   const meta = TYPE_META[originalType] || TYPE_META.pack
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
@@ -102,7 +103,7 @@ export default function SwapComponentModal({
               {scope === 'job' ? 'Every window in this job' : 'This window only'}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -114,11 +115,11 @@ export default function SwapComponentModal({
             background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
             padding: '10px 13px', marginBottom: 14,
           }}>
-            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--warm-300)', marginBottom: 3 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--warm-300)', marginBottom: 3 }}>
               Recipe calls for
             </div>
             <div style={{ fontSize: 14, fontWeight: 600 }}>{meta.emoji} {original?.name || '—'}</div>
-            <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
               {original?.unit}
               {original?.supplier_pn ? ` · ${original.supplier_pn}` : ''}
               {' · $'}{Number(original?.unit_cost || 0).toFixed(2)}
@@ -166,12 +167,12 @@ export default function SwapComponentModal({
                       <div style={{ fontSize: 13.5, fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
                         {(TYPE_META[c.order_type || 'pack'] || TYPE_META.pack).emoji} {c.name}
                         {c.id === original?.id && (
-                          <span style={{ fontSize: 10, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: 'var(--warm-100)', color: 'var(--warm-300)' }}>
                             as specified
                           </span>
                         )}
                       </div>
-                      <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                         {c.unit}
                         {c.supplier_pn ? ` · ${c.supplier_pn}` : ''}
                         {(c.colour_variants || []).length > 0 ? ` · ${c.colour_variants.length} colours` : ''}
@@ -179,7 +180,7 @@ export default function SwapComponentModal({
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 600 }}>${Number(c.unit_cost || 0).toFixed(2)}</div>
-                      {stock && <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      {stock && <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </div>
                   </div>
                 </button>
@@ -206,7 +207,7 @@ export default function SwapComponentModal({
                         color: on ? 'var(--accent-dark)' : 'var(--ink)',
                       }}>
                       {v.name}
-                      {stock && <div style={{ fontSize: 10, fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      {stock && <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </button>
                   )
                 })}
@@ -221,10 +222,10 @@ export default function SwapComponentModal({
               padding: '11px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
                   Unit cost
                 </div>
-                <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 1 }}>
+                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 1 }}>
                   was ${Number(original?.unit_cost || 0).toFixed(2)} per {original?.unit}
                 </div>
               </div>
@@ -259,6 +260,6 @@ export default function SwapComponentModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

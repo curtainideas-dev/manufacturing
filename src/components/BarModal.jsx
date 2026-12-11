@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon, TrashIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 const DEFAULT = { label: '', length_mm: '', roll_width_mm: '' }
 
@@ -37,14 +38,14 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
                       (!isFabric || Number(form.roll_width_mm) > 0)
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">
             {isEdit ? `Edit ${noun}` : `Add ${noun}`}
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -70,7 +71,7 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
                 ? `e.g. ${form.roll_width_mm || '900'}w offcut`
                 : `e.g. ${form.length_mm || '3600'}`}
               autoFocus />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
               Write this on the physical {isFabric ? 'piece' : 'offcut'} so the {isFabric ? 'cutter' : 'assembler'} can find it
             </div>
           </div>
@@ -83,7 +84,7 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
                 onChange={e => set('roll_width_mm', e.target.value)}
                 placeholder="e.g. 3000"
                 style={{ fontSize: 22, fontWeight: 700, textAlign: 'right' }} />
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
                 Across the roll. A blind can't be railroaded, so nothing wider than this can
                 ever be cut from this piece however much length it has.
               </div>
@@ -98,7 +99,7 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
               placeholder={isFabric ? 'e.g. 12000' : 'e.g. 3600'}
               style={{ fontSize: isFabric ? 22 : 28, fontWeight: 700, textAlign: 'right' }} />
             {isFabric && (
-              <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
                 Down the roll — how much is left on it.
               </div>
             )}
@@ -107,7 +108,7 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
           {isFabric && Number(form.roll_width_mm) > 0 && Number(form.length_mm) > 0 && (
             <div style={{
               padding: '8px 12px', background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)',
-              fontSize: 11.5, color: 'var(--warm-300)',
+              fontSize: 12, color: 'var(--warm-300)',
             }}>
               <strong style={{ color: 'var(--ink)' }}>
                 {Number(form.roll_width_mm).toLocaleString()} × {Number(form.length_mm).toLocaleString()}mm
@@ -138,6 +139,6 @@ export default function BarModal({ open, bar, component, colourVariant, onClose,
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

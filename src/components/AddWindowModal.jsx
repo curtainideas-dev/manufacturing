@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { XIcon, CheckIcon } from './Icons'
 import CustomiseWindowModal from './CustomiseWindowModal'
+import ModalOverlay from './Modal'
 
 const DEFAULT = { label: '', product_id: '', width_mm: '', drop_mm: '' }
 
@@ -94,11 +95,11 @@ export default function AddWindowModal({
   }
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && handleClose()}>
+    <ModalOverlay onClose={handleClose}>
       <div className="modal">
         <div className="modal-header">
           <div className="modal-title">Add window</div>
-          <button onClick={handleClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={handleClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -141,7 +142,7 @@ export default function AddWindowModal({
           <div className="field">
             <label className="field-label">
               Product
-              {selected && <span style={{ color: 'var(--accent)', marginLeft: 8, fontWeight: 400 }}>{selected.name}</span>}
+              {selected && <span style={{ color: 'var(--accent-text)', marginLeft: 8, fontWeight: 400 }}>{selected.name}</span>}
             </label>
 
             <input className="field-input" placeholder="Search…"
@@ -179,7 +180,7 @@ export default function AddWindowModal({
                       <div style={{ fontSize: 13, fontWeight: isSel ? 700 : 600, color: isSel ? 'var(--accent-dark)' : 'var(--ink)' }}>
                         {p.name}
                       </div>
-                      <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 1 }}>
+                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 1 }}>
                         {p.component_count ?? 0} recipe line{p.component_count !== 1 ? 's' : ''}
                       </div>
                     </div>
@@ -214,6 +215,6 @@ export default function AddWindowModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

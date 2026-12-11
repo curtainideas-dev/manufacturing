@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { XIcon } from './Icons'
 import { getStock } from '../lib/stockEngine'
+import ModalOverlay from './Modal'
 
 const TYPE_META = {
   bar:    { emoji: '📏', title: 'Tracks & Tubes' },
@@ -76,7 +77,7 @@ export default function AddExtraLineModal({
   }
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
@@ -88,7 +89,7 @@ export default function AddExtraLineModal({
                 : 'This window only'}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -127,7 +128,7 @@ export default function AddExtraLineModal({
                       <div style={{ fontSize: 13.5, fontWeight: 600, color: on ? 'var(--accent-dark)' : 'var(--ink)' }}>
                         {typeMeta(c).emoji} {c.name}
                       </div>
-                      <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>
                         {c.unit}
                         {c.supplier_pn ? ` · ${c.supplier_pn}` : ''}
                         {(c.colour_variants || []).length > 0 ? ` · ${c.colour_variants.length} colours` : ''}
@@ -135,7 +136,7 @@ export default function AddExtraLineModal({
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 600 }}>${Number(c.unit_cost || 0).toFixed(2)}</div>
-                      {stock && <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      {stock && <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </div>
                   </div>
                 </button>
@@ -161,7 +162,7 @@ export default function AddExtraLineModal({
                         color: on ? 'var(--accent-dark)' : 'var(--ink)',
                       }}>
                       {v.name}
-                      {stock && <div style={{ fontSize: 10, fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
+                      {stock && <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--warm-300)', marginTop: 2 }}>{stock}</div>}
                     </button>
                   )
                 })}
@@ -180,7 +181,7 @@ export default function AddExtraLineModal({
             {/* A bar is counted in millimetres of cut, not in bars — the same
                 units the recipe's own lines use, so the two add up. */}
             {picked?.order_type === 'bar' && (
-              <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 5 }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
                 Length to cut, in {picked.unit} — this is added to the bar packing like any other cut.
               </div>
             )}
@@ -190,7 +191,7 @@ export default function AddExtraLineModal({
             <label className="field-label">Why (optional)</label>
             <input className="field-input" value={note} onChange={e => setNote(e.target.value)}
               placeholder="e.g. track spliced at the bay window" />
-            <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginTop: 5 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 5 }}>
               Shown beside the line, so the next person doesn't have to guess why it's there.
             </div>
           </div>
@@ -201,10 +202,10 @@ export default function AddExtraLineModal({
               padding: '11px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', opacity: 0.7 }}>
                   Adds to the job
                 </div>
-                <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 1 }}>
+                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 1 }}>
                   {qtyNum} {picked.unit} × ${Number(picked.unit_cost || 0).toFixed(2)}
                 </div>
               </div>
@@ -231,6 +232,6 @@ export default function AddExtraLineModal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

@@ -1,5 +1,6 @@
 import { XIcon } from './Icons'
 import { fmtQty } from '../lib/bomEngine'
+import ModalOverlay from './Modal'
 
 /**
  * Marking a job Made takes its stock off the shelf, all at once.
@@ -23,7 +24,7 @@ export default function MadeConfirmModal({ open, job, lines = [], working, onClo
   ].map(g => ({ ...g, rows: lines.filter(l => l.kind === g.kind) })).filter(g => g.rows.length)
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && !working && onClose()}>
+    <ModalOverlay onClose={() => !working && onClose()}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div>
@@ -63,7 +64,7 @@ export default function MadeConfirmModal({ open, job, lines = [], working, onClo
                         {l.colour_variant?.name && <span style={{ fontWeight: 400, color: 'var(--warm-300)' }}> · {l.colour_variant.name}</span>}
                       </div>
                       {(l.describe || (l.kind === 'pack' && !l.tracked)) && (
-                        <div style={{ fontSize: 11.5, color: 'var(--warm-300)' }}>
+                        <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                           {l.describe || 'Not counted in stock'}
                         </div>
                       )}
@@ -92,6 +93,6 @@ export default function MadeConfirmModal({ open, job, lines = [], working, onClo
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

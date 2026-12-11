@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon, TrashIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 const SELECTIONS = [
   { val: 'single', label: 'Pick one',  note: 'Radio buttons' },
@@ -60,11 +61,11 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
   }
 
   return (
-    <div className="modal-overlay open" onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay onClose={onClose}>
       <div className="modal">
         <div className="modal-header">
           <div className="modal-title">{isNew ? 'New option' : form.name}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -75,7 +76,7 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
             <input className="field-input" value={form.name} autoFocus
               onChange={e => set('name', e.target.value)}
               placeholder="e.g. Fixing, Control side, Drive" />
-            <div style={{ fontSize: 11, color: 'var(--warm-300)', marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--warm-300)', marginTop: 4 }}>
               Stored as <code>{form.code || slug(form.name) || '…'}</code>
             </div>
           </div>
@@ -93,7 +94,7 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                     color: form.selection === s.val ? 'var(--accent-dark)' : 'var(--ink)',
                   }}>
                   {s.label}
-                  <div style={{ fontSize: 10, fontWeight: 400, color: 'var(--warm-300)', marginTop: 2 }}>{s.note}</div>
+                  <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--warm-300)', marginTop: 2 }}>{s.note}</div>
                 </button>
               ))}
             </div>
@@ -107,7 +108,7 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                 background: form.required ? 'var(--accent-bg)' : '#fff',
               }}>
               <div style={{ fontSize: 13, fontWeight: 600 }}>{form.required ? '✓ Required' : 'Optional'}</div>
-              <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                 {form.required ? 'Blocks Add Window' : 'Can be left blank'}
               </div>
             </button>
@@ -118,7 +119,7 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                 background: form.spec_only ? 'var(--blue-bg)' : '#fff',
               }}>
               <div style={{ fontSize: 13, fontWeight: 600 }}>{form.spec_only ? '✓ Spec only' : 'Affects BOM'}</div>
-              <div style={{ fontSize: 11, color: 'var(--warm-300)' }}>
+              <div style={{ fontSize: 12, color: 'var(--warm-300)' }}>
                 {form.spec_only ? 'No parts, no cost' : 'Choices supply parts'}
               </div>
             </button>
@@ -142,10 +143,10 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
 
             {parent && form.depends_on_value && (
               <div style={{ background: 'var(--warm-100)', borderRadius: 'var(--radius-sm)', padding: '10px 12px' }}>
-                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)', marginBottom: 6 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--warm-300)', marginBottom: 6 }}>
                   Otherwise answer it automatically
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--warm-300)', marginBottom: 8 }}>
+                <div style={{ fontSize: 12, color: 'var(--warm-300)', marginBottom: 8 }}>
                   When it isn't asked, pick the answer that applies — a question answered
                   automatically never blocks the window.
                 </div>
@@ -160,7 +161,7 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
                   </div>
                 ))}
                 {myChoices.length === 0 && (
-                  <div style={{ fontSize: 11.5, color: 'var(--warning)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--warning)' }}>
                     Save this option and add its answers first, then come back to set these.
                   </div>
                 )}
@@ -198,6 +199,6 @@ export default function OptionModal({ open, option, siblings = [], onClose, onSa
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

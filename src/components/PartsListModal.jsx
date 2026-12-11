@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { XIcon } from './Icons'
+import ModalOverlay from './Modal'
 
 /**
  * Parts-list selection for the parts-bag label.
@@ -19,12 +20,12 @@ export default function PartsListModal({ open, parts, onClose, onPrint, printing
   const selected = rows.filter(x => x.included && Number(x.qty) > 0)
 
   return (
-    <div className={`modal-overlay ${open ? 'open' : ''}`} onClick={e => e.target === e.currentTarget && onClose()}>
+    <ModalOverlay open={open} onClose={onClose}>
       <div className="modal">
         <div className="modal-handle" />
         <div className="modal-header">
           <div className="modal-title">Parts list</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--warm-300)', padding: 4 }}>
             <XIcon size={22} />
           </button>
         </div>
@@ -64,6 +65,6 @@ export default function PartsListModal({ open, parts, onClose, onPrint, printing
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   )
 }

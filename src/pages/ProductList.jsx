@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { PlusIcon, ChevronRightIcon } from '../components/Icons'
+import { clickable } from '../lib/clickable'
 
 const TYPES = [
   { val: 'track', label: 'Tracks', blank: 'No tracks yet',  hint: 'A track product is just its profile code — TCO51' },
@@ -71,7 +72,7 @@ export default function ProductList({ products, onOpen, onNew, onExportAllPricin
           ) : (
             <div className="card" style={{ marginBottom: 14 }}>
               {filtered.map(p => (
-                <div key={p.id} className="component-item" onClick={() => onOpen(p)}>
+                <div key={p.id} className="component-item" {...clickable(() => onOpen(p))}>
                   <div className="component-avatar">🔩</div>
                   <div className="component-info">
                     <div className="component-name">{p.name}</div>
